@@ -47,6 +47,7 @@ jobs:
         id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: "4"
           apiToken: ${{ secrets.CF_SANDBOX_API_TOKEN }}
           accountId: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
           command: deploy --env preview --name innocloud-preview-pr-${{ github.event.pull_request.number }}
