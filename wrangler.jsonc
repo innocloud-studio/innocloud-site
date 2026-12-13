@@ -1,0 +1,29 @@
+{
+  // InnoCloud Golden Starter — Cloudflare Workers Static Assets
+  // Pure static sites require zero Worker JS; uncomment `main` + `assets.binding`
+  // below only when enabling the optional /api/contact form Worker in src/worker.ts.
+  "name": "innocloud-site",
+  "compatibility_date": "2026-12-01",
+  // "main": "src/worker.ts",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+    // "binding": "ASSETS"
+  },
+  "env": {
+    // Account B (Zeke's Studio Sandbox — innocloud.net)
+    "preview": {
+      "name": "innocloud-preview",
+      "workers_dev": true
+      // Optional custom preview route in Account B:
+      // "routes": [{ "pattern": "preview.innocloud.net/*", "zone_name": "innocloud.net" }]
+    },
+    // Account A (Production — deployed ONLY via GitHub Actions `production` environment)
+    "production": {
+      "name": "innocloud-web",
+      "workers_dev": false
+      // Custom Domains (innocloud.com, www.innocloud.com) are attached once in Cloudflare Account A.
+    }
+  }
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="InnoCloud Studio builds fast, secure, zero-maintenance custom websites for local small businesses.">
+  <title>InnoCloud Studio — Custom Small Business Websites</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/form.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">InnoCloud Studio</a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="#services">Services</a></li>
+          <li><a href="#process">How It Works</a></li>
+          <li><a href="#contact">Request a Quote</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Fast. Secure. Built to Last.</p>
+        <h1>Custom Websites for Small Businesses—Without the Bloat.</h1>
+        <p class="lead">
+          We design and launch clean, mobile-first websites hosted on Cloudflare's global edge network—giving local businesses instant load times, automatic SSL, and zero plugin headaches.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#contact">Request a Free Quote</a>
+          <a class="button secondary" href="#services">See What's Included</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="section">
+      <div class="container">
+        <h2>What We Build</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Custom Business Sites</h3>
+            <p>Tailored, mobile-responsive websites crafted for local shops, trades, and service businesses—never recycled templates.</p>
+          </article>
+          <article class="card">
+            <h3>Edge Speed &amp; Security</h3>
+            <p>Delivered globally over HTTPS with strict security headers, DDoS protection, and zero vulnerable databases or plugins.</p>
+          </article>
+          <article class="card">
+            <h3>Lead &amp; Quote Forms</h3>
+            <p>Spam-protected contact forms backed by Cloudflare Turnstile that route customer inquiries straight to your inbox.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="section alt-surface">
+      <div class="container">
+        <h2>Simple 3-Step Launch</h2>
+        <ol class="steps-list">
+          <li><strong>Design Preview:</strong> We share a private live preview link so you can test every page on your phone and laptop.</li>
+          <li><strong>Quick Revisions:</strong> Tell us what to tweak—copy, photos, hours, or services—and review updates in minutes.</li>
+          <li><strong>Zero-Downtime Launch:</strong> You keep full ownership of your domain while we publish your site live with automatic HTTPS.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container form-container">
+        <h2>Request a Quote</h2>
+        <p>Tell us a little about your business and what you need. We typically reply within one business day.</p>
+
+        <form id="contact-form" action="/api/contact" method="post" novalidate>
+          <div class="field">
+            <label for="name">Your Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              minlength="2"
+              autocomplete="name"
+              data-error="name-error"
+            >
+            <div id="name-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please enter your name (at least 2 characters).
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <span id="email-hint" class="hint">Format: you@example.com</span>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              autocomplete="email"
+              aria-describedby="email-hint"
+              data-error="email-error"
+            >
+            <div id="email-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Enter a valid email address in the format you@example.com.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="business">Business Name (Optional)</label>
+            <input
+              type="text"
+              id="business"
+              name="business"
+              autocomplete="organization"
+            >
+          </div>
+
+          <div class="field">
+            <label for="message">Project Details</label>
+            <span id="message-hint" class="hint">Share your current website (if any) and what you'd like to build.</span>
+            <textarea
+              id="message"
+              name="message"
+              rows="4"
+              required
+              minlength="10"
+              aria-describedby="message-hint"
+              data-error="message-error"
+            ></textarea>
+            <div id="message-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please include at least 10 characters about your project.
+            </div>
+          </div>
+
+          <button type="submit" class="button primary">Send Inquiry</button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 InnoCloud Studio. All rights reserved.</p>
+      <p><a href="mailto:zeke@innocloud.com">zeke@innocloud.com</a></p>
+    </div>
+  </footer>
+</body>
+</html>

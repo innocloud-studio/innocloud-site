@@ -1,0 +1,42 @@
+name: Production Deploy (innocloud.com)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Verify Build & Security Invariants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run static site & security checks
+        run: node scripts/check.mjs
+
+  deploy-production:
+    name: Deploy to innocloud.com (Human Approval Gate)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Deploy innocloud-web Worker in Cloudflare Account A
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CF_PROD_API_TOKEN }}
+          accountId: ${{ secrets.CF_PROD_ACCOUNT_ID }}
+          command: deploy --env production

@@ -1,0 +1,15 @@
+{
+  "name": "innocloud-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "InnoCloud Golden Starter template for Cloudflare Workers Static Assets with GitHub PR previews and AI agent guardrails",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "dev": "npx wrangler dev",
+    "deploy:preview": "npx wrangler deploy --env preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
