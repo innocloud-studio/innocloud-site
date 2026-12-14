@@ -31,5 +31,13 @@ npm run dev
    - `RESEND_API_KEY`
    - `CONTACT_TO_EMAIL`
 
+## Analytics & SEO Basics (Default Free Stack)
+- **Cloudflare Web Analytics (`$0`, zero cookies):** Enable in the client's Cloudflare dashboard (**Analytics & Logs → Web Analytics**). `public/_headers` already allowlists `https://static.cloudflareinsights.com` (`script-src`) and `https://cloudflareinsights.com` (`connect-src`). If a Cloudflare Workers Static Assets custom domain does not auto-inject the beacon, add this single tag before `</head>` in `public/index.html`:
+  ```html
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "<SITE_TOKEN>"}'></script>
+  ```
+- **Google Search Console (`$0`, zero JS/cookies):** Verify ownership via a single Cloudflare DNS `TXT` record to track real Google search queries, impressions, clicks, and indexing health.
+- **Google Analytics (GA4 — Opt-In Only):** Skip by default to avoid tracking cookies and consent banners; add only if a client runs Google Ads or explicitly requests it.
+
 ## AI Agent Guardrails
 This repo includes `.claude/settings.json`, `CLAUDE.md`, and `GEMINI.md` so Claude Code and Gemini CLI stay strictly on feature branches and never touch `main`, `innocloud.com` DNS, or production deploy credentials.
