@@ -123,7 +123,7 @@ export default function HomePage() {
       <section className="section" aria-labelledby="about-heading">
         <div className="wrap split">
           <h2 id="about-heading" className="t-display split__lead">
-            Zeke &amp; Dad
+            Zeke &amp; Andrew
           </h2>
           <div className="split__body">
             <p className="lead">

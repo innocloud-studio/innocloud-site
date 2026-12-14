@@ -18,6 +18,8 @@ The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: 
 | Q20 | cursors drifted, and could rest part of the way across text | one target per beat in `app/stage.css`, reached by a timed ease-out glide, not scrubbed | four beats; `studio.spec.ts` at eight sizes and mid-beat |
 | Q21 | header action was a faint outline | solid ink `.button--ink` | header and menu, light and dark |
 | Q22 | ruler ticks and sheet grid competed with the type | `--color-grid-line`, `--color-ruler-tick`, fainter `--color-redline-faint` (site hairlines unchanged) | four beats, light and dark |
+| Q23 | two letters in the tab icon (Q18) were cramped at 16px | replaced by a paper pillar and half arch on the accent red, no letters (`app/icon.svg`) | 16, 32 and the 180px touch icon on light and dark grounds |
+| Q24 | the home heading named a different partner from the drafting table's cursors | "Zeke & Andrew" (`app/page.tsx`); the hero and title block keep father-and-son | `/` at 375 and 1280 |
 
 Notes on this pass
 - AD-03 (one filled action per viewport): on `/` the header button and the hero button are both filled. Kept on purpose, as asked: ink anchors the navigation and redline stays the page's action.

@@ -37,10 +37,9 @@ function ico(images) {
 const images = await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(svg, size, 32) })));
 await writeFile(path.join(app, 'favicon.ico'), ico(images));
 
-// iOS rounds the corners itself and paints transparency black, so the touch icon is a full square with a margin.
-const square = svg
-  .replace('viewBox="0 0 32 32"', 'viewBox="-4 -4 40 40"')
-  .replace('<rect width="32" height="32" rx="7"', '<rect x="-4" y="-4" width="40" height="40"');
-await writeFile(path.join(app, 'apple-icon.png'), await png(square, 180, 40));
+// iOS rounds the corners itself and paints transparency black, so the touch icon keeps the square corners.
+const square = svg.replace(' rx="7"', '');
+if (square === svg) throw new Error('app/icon.svg no longer has rx="7" to remove for the touch icon.');
+await writeFile(path.join(app, 'apple-icon.png'), await png(square, 180, 32));
 
 console.log('wrote app/favicon.ico and app/apple-icon.png');
