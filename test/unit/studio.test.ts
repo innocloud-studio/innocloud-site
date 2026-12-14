@@ -7,7 +7,7 @@ import { SETTLED, beatAt, ease, progressOf, stageVars } from '../../public/studi
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 const samples = Array.from({ length: 201 }, (_, i) => i / 200);
-const CURSORS = ['--zx', '--zy', '--dx', '--dy'] as const;
+const CURSORS = ['--zx', '--zy', '--ax', '--ay', '--v-zu', '--v-au'] as const;
 
 describe('drafting table choreography', () => {
   it('splits scroll progress into four equal beats', () => {
@@ -31,7 +31,7 @@ describe('drafting table choreography', () => {
 
   it('starts from a blank sheet', () => {
     const start = stageVars(0);
-    for (const name of ['--v-grid', '--v-wire', '--v-type', '--v-plate', '--v-gate', '--v-edge', '--v-route', '--v-dad']) {
+    for (const name of ['--v-grid', '--v-wire', '--v-type', '--v-plate', '--v-gate', '--v-edge', '--v-route', '--v-andrew']) {
       expect(start[name], name).toBe(0);
     }
   });
@@ -44,21 +44,18 @@ describe('drafting table choreography', () => {
     expect([four!['--v-edge'], four!['--v-route'], four!['--v-live'], four!['--v-settle']]).toEqual([1, 1, 1, 1]);
   });
 
-  it('keeps every value in range, including the cursor positions', () => {
+  it('keeps every value in range', () => {
     for (const p of samples) {
       for (const [name, value] of Object.entries(stageVars(p))) {
-        const max = (CURSORS as readonly string[]).includes(name) ? 100 : 1;
         expect(value, `${name} at ${p}`).toBeGreaterThanOrEqual(0);
-        expect(value, `${name} at ${p}`).toBeLessThanOrEqual(max);
+        expect(value, `${name} at ${p}`).toBeLessThanOrEqual(1);
       }
     }
   });
 
-  it('moves the cursors continuously, never teleporting', () => {
-    for (let i = 1; i < samples.length; i += 1) {
-      const a = stageVars(samples[i - 1]!);
-      const b = stageVars(samples[i]!);
-      for (const axis of CURSORS) expect(Math.abs(b[axis]! - a[axis]!), `${axis} near ${samples[i]}`).toBeLessThan(8);
+  it('never scrubs the cursors, so scrolling cannot leave one part of the way', () => {
+    for (const p of samples) {
+      for (const name of CURSORS) expect(stageVars(p), `${name} at ${p}`).not.toHaveProperty(name);
     }
   });
 
@@ -75,7 +72,7 @@ describe('the stylesheet settles each beat where the scroll does', () => {
     const at = css.indexOf(`${selector} {`);
     expect(at, `${selector} rule in app/stage.css`).toBeGreaterThanOrEqual(0);
     const body = css.slice(at, css.indexOf('}', at));
-    return Object.fromEntries([...body.matchAll(/(--(?:p|v-[\w-]+|[zd][xy]))\s*:\s*([\d.]+)\s*;/g)].map((m) => [m[1]!, Number(m[2])]));
+    return Object.fromEntries([...body.matchAll(/(--(?:p|v-[\w-]+|[za][xy]))\s*:\s*([\d.]+)\s*;/g)].map((m) => [m[1]!, Number(m[2])]));
   };
   const base = declared('.draft__track');
 

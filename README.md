@@ -14,7 +14,7 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 | `npm run check` | Repository invariants: required files, workflow gates, page metadata, secret scan. Needs no install. |
 | `npm run typecheck` | Route types, then `tsc` |
 | `npm run lint` | ESLint |
-| `npm test` | Unit tests: the contact API, the mailer, the post-build step, colour contrast |
+| `npm test` | Unit tests: the contact API, the mailer, the post-build step, color contrast |
 | `npm run test:e2e` | Browser tests against a local `wrangler dev` (first run: `npx playwright install chromium`) |
 | `npm run build:preview` / `build:production` | Write the site to `out/` without serving it |
 
@@ -33,11 +33,12 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 | FAQ (page and `FAQPage` JSON-LD) | `lib/faq.ts` |
 | Page copy and layout | `app/`, `components/` |
 | Drafting table beats, request paths, lab figures | `lib/build.ts` |
-| Colours | `app/styles/brand.tokens.css` |
+| Colors | `app/styles/brand.tokens.css` |
+| Tab and touch icons | `app/icon.svg`, then `node scripts/make-icons.mjs` |
 
 ### The drafting table
 
-The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. Without JavaScript the finished frame shows with all four steps.
+The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. The two cursors are not scrubbed: each beat gives them one target in `app/stage.css`, and they glide to it. Without JavaScript the finished frame shows with all four steps.
 
 The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure again before changing them, and after any change that could move them.
 

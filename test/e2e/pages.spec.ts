@@ -101,7 +101,7 @@ test('lists all five live previews with safe new-tab links and sized images', as
   const links = page.locator('.work-item__link');
   await expect(links).toHaveCount(5);
   expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(
-    ['dragonsden', 'totalproperty', 'charlestoncoptic', 'boazfishing', 'mariam'].map((s) => `https://${s}.innocloud.net`),
+    ['totalproperty', 'charlestoncoptic', 'boazfishing', 'mariam', 'dragonsden'].map((s) => `https://${s}.innocloud.net`),
   );
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('target', '_blank');
@@ -170,11 +170,35 @@ test('the production build is indexable and publishes its metadata', async ({ pa
   expect((await request.get(new URL(card!).pathname)).headers()['content-type']).toBe('image/png');
 });
 
-test('no screenshot on /work is fetched eagerly, since the first screen is a typographic card', async ({ page }) => {
+test('fetches the first screenshot on /work at once, and the rest as they are reached', async ({ page }) => {
   await page.goto('/work');
   const shots = page.locator('.work-item__media img');
   await expect(shots).toHaveCount(4);
+  await expect(shots.first()).toHaveAttribute('loading', 'eager');
+  await expect(shots.first()).toHaveAttribute('fetchpriority', 'high');
+  // It can be the largest paint, so it does not take part in the scroll settle.
+  expect(await shots.first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  for (const shot of (await shots.all()).slice(1)) await expect(shot).toHaveAttribute('loading', 'lazy');
+});
+
+test('every screenshot on the home page waits until it is reached', async ({ page }) => {
+  await page.goto('/');
+  const shots = page.locator('.work-item__media img');
+  await expect(shots).toHaveCount(4);
   for (const shot of await shots.all()) await expect(shot).toHaveAttribute('loading', 'lazy');
+});
+
+test('the header action is a solid ink button, and the tab icons are served', async ({ page, request }) => {
+  await page.goto('/');
+  const button = page.locator('.site-nav__cta');
+  await expect(button).toHaveClass(/button--ink/);
+  expect(await button.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual([
+    'rgb(26, 24, 21)',
+    'rgb(243, 239, 230)',
+  ]);
+  const icons = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((all) => all.map((l) => l.getAttribute('href')!));
+  expect(icons.map((href) => href.split('?')[0]).sort()).toEqual(['/apple-icon.png', '/favicon.ico', '/icon.svg']);
+  for (const href of icons) expect((await request.get(href)).status(), href).toBe(200);
 });
 
 for (const route of ['/', '/work']) {
@@ -182,7 +206,8 @@ for (const route of ['/', '/work']) {
     const requested: string[] = [];
     page.on('request', (request) => requested.push(request.url()));
     await page.goto(route, { waitUntil: 'networkidle' });
-    const item = page.locator('.work-item').first();
+    // Last, so that real screenshots are what a visitor sees first.
+    const item = page.locator('.work-item').last();
     await expect(item.locator('img, picture')).toHaveCount(0);
     const card = item.locator('.work-card');
     for (const text of ['Nonprofit ropes course & youth programs', 'Dragon\'s Den Pittsburgh', 'Edge Static', 'Self-hosted assets', 'dragonsden.innocloud.net']) {

@@ -3,12 +3,12 @@ export const BEATS = [
   {
     name: 'Blueprint & Grid',
     short: 'Blueprint',
-    text: 'A 12-column grid and a baseline go down before any colour. The headline, the ledger and the plate get fixed sizes, so nothing jumps while the page loads.',
+    text: 'A 12-column grid and a baseline go down before any color. The headline, the ledger and the plate get fixed sizes, so nothing jumps while the page loads.',
   },
   {
     name: 'Type, Tokens & Plate',
     short: 'Type',
-    text: 'Colour and type become named tokens: here, Libre Caslon for the headline and plate, IBM Plex Mono for the details. The plate drops into a frame sized on the blueprint, so nothing moves.',
+    text: 'Color and type become named tokens: here, Libre Caslon for the headline and plate, IBM Plex Mono for the details. The plate drops into a frame sized on the blueprint, so nothing moves.',
   },
   {
     name: 'The Edge QA Gate',

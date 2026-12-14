@@ -53,7 +53,7 @@ describe('indexing rules', () => {
   });
 });
 
-describe('brand colour contrast', () => {
+describe('brand color contrast', () => {
   const css = fs.readFileSync(path.join(root, 'app/styles/brand.tokens.css'), 'utf8');
   const [light, dark] = css.split('@media (prefers-color-scheme: dark)') as [string, string];
   const tokens = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));

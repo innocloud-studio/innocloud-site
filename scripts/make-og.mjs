@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Draws the social sharing card (public/og.png, 1200x630) in the studio's own type and colours.
+// Draws the social sharing card (public/og.png, 1200x630) in the studio's own type and colors.
 // Run by hand after changing the headline: node scripts/make-og.mjs
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

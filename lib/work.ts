@@ -22,19 +22,6 @@ export interface Project {
 
 export const PROJECTS: readonly Project[] = [
   {
-    slug: 'dragonsden',
-    name: "Dragon's Den Pittsburgh",
-    category: 'Nonprofit ropes course & youth programs',
-    status: 'Redesign preview',
-    url: 'https://dragonsden.innocloud.net',
-    summary:
-      'A ground-up redesign for a ropes course inside a former Homestead church. One scroll-driven tour of the course becomes a still layout on phones and for visitors who prefer reduced motion.',
-    details: ['Static export on Cloudflare', 'Program, camp, event and booking pages', 'Self-hosted fonts and images'],
-    stack: ['Edge Static', 'Self-hosted assets'],
-    // Its photo releases are unconfirmed, so no screenshot is committed.
-    shot: null,
-  },
-  {
     slug: 'totalproperty',
     name: 'Total Property Management',
     category: 'Commercial & residential property management',
@@ -81,5 +68,18 @@ export const PROJECTS: readonly Project[] = [
     details: ['Static export with self-hosted fonts', 'Code-free admin portal', 'Saved edits publish by rebuilding the site'],
     stack: ['Static export', 'Admin portal'],
     shot: { alt: 'Mariam Kaldas preview home page: the headline “You meet every deadline except your own” beside a portrait by the water.' },
+  },
+  {
+    slug: 'dragonsden',
+    name: "Dragon's Den Pittsburgh",
+    category: 'Nonprofit ropes course & youth programs',
+    status: 'Redesign preview',
+    url: 'https://dragonsden.innocloud.net',
+    summary:
+      'A ground-up redesign for a ropes course inside a former Homestead church. One scroll-driven tour of the course becomes a still layout on phones and for visitors who prefer reduced motion.',
+    details: ['Static export on Cloudflare', 'Program, camp, event and booking pages', 'Self-hosted fonts and images'],
+    stack: ['Edge Static', 'Self-hosted assets'],
+    // Its photo releases are unconfirmed, so no screenshot is committed.
+    shot: null,
   },
 ];

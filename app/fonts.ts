@@ -1,7 +1,7 @@
 import localFont from 'next/font/local';
 
 /*
- * Self-hosted, latin subset, SIL OFL 1.1 (licences ship inside each @fontsource package).
+ * Self-hosted, latin subset, SIL OFL 1.1 (licenses ship inside each @fontsource package).
  * None of the three is used by a client site the studio has built, so the studio has its own voice.
  *
  * `display: 'optional'` with a preload: a font either arrives in time for first paint or the

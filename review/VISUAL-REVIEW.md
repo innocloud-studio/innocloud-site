@@ -7,6 +7,23 @@ Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.
 
 The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
 
+## Pass 3 (2026-12-14): favicon, work order, cursors, header button
+
+42 captures regenerated against `wrangler dev` (production build, port 8795), probes clean. Read as contact sheets, plus separate captures of the four beats (320, 375 and 1280; dark at 375 and 1280), the open phone menu and the dark header. The inspection table below is Pass 2's.
+
+| # | Flaw (route, viewport, part) | Fix (file, token or value) | Checked in |
+|---|---|---|---|
+| Q18 | tab icon did not say whose site it was | "IC" drawn as paths on a 32-unit grid (`app/icon.svg`), rasters from `scripts/make-icons.mjs` | 16 and 32px on light and dark grounds |
+| Q19 | a typographic card in the first work slot read as a missing image | Dragon's Den moved last (`lib/work.ts`); first shot on `/work` eager and out of the scroll settle | `home`, `work` full pages |
+| Q20 | cursors drifted, and could rest part of the way across text | one target per beat in `app/stage.css`, reached by a timed ease-out glide, not scrubbed | four beats; `studio.spec.ts` at eight sizes and mid-beat |
+| Q21 | header action was a faint outline | solid ink `.button--ink` | header and menu, light and dark |
+| Q22 | ruler ticks and sheet grid competed with the type | `--color-grid-line`, `--color-ruler-tick`, fainter `--color-redline-faint` (site hairlines unchanged) | four beats, light and dark |
+
+Notes on this pass
+- AD-03 (one filled action per viewport): on `/` the header button and the hero button are both filled. Kept on purpose, as asked: ink anchors the navigation and redline stays the page's action.
+- `home-1280-scene1-mid` can catch the cursors during their half-second glide. The settled frames are what the tests hold clear of text and dials.
+- The QA gate fails one check, `console.errors`: the analytics beacon's request is refused on a `127.0.0.1` origin.
+
 ## Inspection log
 Open every file. Verdict = `ok` or the flaw seen (spacing balance, type hierarchy, crop, contrast, consistency with `/`).
 

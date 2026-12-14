@@ -296,3 +296,113 @@ for (const width of [320, 375, 1280]) {
     expect(fit).toEqual({ glyph: true, caption: true, ordered: true });
   });
 }
+
+/** What a cursor or its name tag touches that it should not, at the beat now showing. */
+function collisions(page: Page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector('.specimen__canvas')!.getBoundingClientRect();
+    const shown = (el: Element) => {
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        // The plate is wiped in by clip-path, so before beat 2 none of it is drawn.
+        if (style.visibility === 'hidden' || Number(style.opacity) < 0.05 || /inset\([^)]*100%/.test(style.clipPath)) return false;
+      }
+      return true;
+    };
+    const hits = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+
+    // Every run of visible text on the sheet, plus the specimen's button and score dials.
+    const taken: [string, DOMRect][] = [];
+    const walker = document.createTreeWalker(document.querySelector('.specimen__canvas')!, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (!node.textContent!.trim() || parent.closest('.cursor') || !shown(parent)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) taken.push([node.textContent!.trim(), rect]);
+    }
+    for (const el of document.querySelectorAll('.type__cta, .dial__face')) {
+      if (shown(el)) taken.push([el.className, el.getBoundingClientRect()]);
+    }
+
+    const problems: string[] = [];
+    const parts: [string, DOMRect][] = [];
+    for (const cursor of document.querySelectorAll('.cursor')) {
+      if (!shown(cursor)) continue;
+      const name = cursor.textContent!;
+      for (const selector of ['svg', '.cursor__tag']) {
+        const box = cursor.querySelector(selector)!.getBoundingClientRect();
+        parts.push([name, box]);
+        if (box.left < canvas.left || box.top < canvas.top || box.right > canvas.right || box.bottom > canvas.bottom) {
+          problems.push(`${name} ${selector} leaves the sheet`);
+        }
+        for (const [what, rect] of taken) if (hits(box, rect)) problems.push(`${name} ${selector} covers ${what}`);
+      }
+    }
+    for (const [a, boxA] of parts) for (const [b, boxB] of parts) if (a < b && hits(boxA, boxB)) problems.push(`${a} overlaps ${b}`);
+    return problems;
+  });
+}
+
+for (const [width, height] of [[1440, 900], [1280, 800], [1024, 640], [768, 1024], [640, 900], [430, 932], [375, 812], [320, 700]] as const) {
+  test(`the cursors settle clear of text, button and dials at every beat, ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#process', { waitUntil: 'networkidle' });
+    await expect(beatButton(page, BEATS[0]!)).toBeEnabled();
+    const found: string[] = [];
+    for (const [i, name] of BEATS.entries()) {
+      await beatButton(page, name).click();
+      await expect(track(page)).toHaveAttribute('data-beat', String(i + 1));
+      // Past the scroll to the beat, the glide and the click.
+      await page.waitForTimeout(1300);
+      found.push(...(await collisions(page)).map((problem) => `beat ${i + 1}: ${problem}`));
+    }
+    expect(found).toEqual([]);
+  });
+}
+
+test.describe('the studio cursors', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  const animation = (page: Page) => track(page).locator('.cursor--zeke svg').evaluate((el) => getComputedStyle(el).animationName);
+
+  const places = (page: Page) =>
+    track(page).locator('.cursor').evaluateAll((all) => all.map((el) => getComputedStyle(el).transform));
+
+  test('read Zeke and Andrew, and click on a new beat but not on arrival', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(track(page).locator('.cursor__tag')).toHaveText(['Zeke', 'Andrew']);
+    await expect(track(page)).toHaveAttribute('data-mode', 'scrub');
+    await expect(track(page)).not.toHaveAttribute('data-landed');
+    await scrollToProgress(page, 0.62);
+    await expect(track(page)).toHaveAttribute('data-landed', '3');
+    expect(await animation(page)).toBe('press');
+  });
+
+  test('rest on the same target wherever the scroll stops within a beat', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(track(page)).toHaveAttribute('data-mode', 'scrub');
+    const found: string[] = [];
+    for (const [beat, stops] of [['1', [0.14, 0.24]], ['2', [0.29, 0.49]], ['3', [0.54, 0.74]], ['4', [0.79, 1]]] as const) {
+      const seen: string[][] = [];
+      for (const p of stops) {
+        await scrollToProgress(page, p);
+        await expect(track(page)).toHaveAttribute('data-beat', beat);
+        await page.waitForTimeout(1100);
+        seen.push(await places(page));
+        found.push(...(await collisions(page)).map((problem) => `${p}: ${problem}`));
+      }
+      expect(seen[1], `beat ${beat}`).toEqual(seen[0]);
+    }
+    expect(found).toEqual([]);
+  });
+
+  test('do not click or glide under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#process', { waitUntil: 'networkidle' });
+    await beatButton(page, BEATS[2]!).click();
+    await expect(track(page)).toHaveAttribute('data-beat', '3');
+    expect(await animation(page)).toBe('none');
+    expect(await track(page).locator('.cursor--zeke').evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s(, 0s)*$/);
+  });
+});

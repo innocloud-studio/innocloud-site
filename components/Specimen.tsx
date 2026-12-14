@@ -132,7 +132,7 @@ function SheetPanel() {
       </span>
       <span className="cell">
         <span className="cell__label">Drawn</span>
-        <span className="cell__value">Zeke + Dad</span>
+        <span className="cell__value">Zeke + Andrew</span>
       </span>
       <span className="cell cell--tokens">
         <span className="cell__label">Tokens</span>
@@ -222,11 +222,12 @@ function EdgePanel() {
   );
 }
 
-function Cursor({ name }: { name: 'Zeke' | 'Dad' }) {
+function Cursor({ name }: { name: 'Zeke' | 'Andrew' }) {
   return (
     <span className={`cursor cursor--${name.toLowerCase()}`}>
-      <svg data-svg-role="icon" viewBox="0 0 14 19" width="14" height="19" aria-hidden="true" focusable="false">
-        <path d="M1 1v14.5l3.8-3.6 2.6 6 3-1.3-2.6-5.8h5.2z" />
+      {/* The tip sits on the cursor's own origin, so a target's coordinates are where it points. */}
+      <svg data-svg-role="icon" viewBox="0 0 13 19" width="13" height="19" aria-hidden="true" focusable="false">
+        <path d="M.5.5v15l3.8-3.5 2.7 6.2 3-1.3-2.7-6H12.5z" />
       </svg>
       <span className="cursor__tag">{name}</span>
     </span>
@@ -238,7 +239,7 @@ export function Specimen() {
     <div
       className="specimen"
       role="img"
-      aria-label="Specimen page for an example business: ruled on a 12-column grid, typeset, checked by the studio gate, then published to Cloudflare’s edge at https://yourbusiness.com. The Zeke and Dad cursors show who is working."
+      aria-label="Specimen page for an example business: ruled on a 12-column grid, typeset, checked by the studio gate, then published to Cloudflare’s edge at https://yourbusiness.com. The Zeke and Andrew cursors show who is working."
     >
       <div className="specimen__chrome">
         <span className="specimen__sheet">
@@ -286,7 +287,7 @@ export function Specimen() {
           <EdgePanel />
         </span>
         <Cursor name="Zeke" />
-        <Cursor name="Dad" />
+        <Cursor name="Andrew" />
       </div>
 
       <div className="specimen__status">

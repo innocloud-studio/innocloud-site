@@ -25,7 +25,7 @@ export function SiteHeader() {
               </li>
             ))}
             <li>
-              <a className="button button--quiet site-nav__cta" href="/contact">
+              <a className="button button--ink site-nav__cta" href="/contact">
                 Start a Project
               </a>
             </li>

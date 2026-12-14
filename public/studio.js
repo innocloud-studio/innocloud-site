@@ -6,38 +6,6 @@
 /** Scroll progress at which each of the four beats is fully drawn. app/stage.css repeats these frames. */
 export const SETTLED = [0.24, 0.49, 0.745, 1];
 
-// Cursor waypoints as [progress, x %, y %] of the specimen canvas.
-const ZEKE = [
-  [0, 74, 86],
-  [0.09, 5, 11],
-  [0.15, 6, 52],
-  [0.24, 48, 46],
-  [0.31, 22, 17],
-  [0.38, 40, 27],
-  [0.45, 14, 12],
-  [0.49, 26, 41],
-  [0.57, 30, 62],
-  [0.69, 42, 72],
-  [0.745, 50, 74],
-  [0.8, 30, 62],
-  [0.9, 40, 46],
-  [1, 47, 40],
-];
-const DAD = [
-  [0, 100, 30],
-  [0.24, 96, 24],
-  [0.32, 66, 92],
-  [0.39, 78, 92],
-  [0.455, 80, 32],
-  [0.49, 86, 52],
-  [0.58, 84, 52],
-  [0.7, 92, 68],
-  [0.745, 92, 72],
-  [0.82, 90, 52],
-  [0.9, 86, 40],
-  [1, 80, 16],
-];
-
 /** Time constant of the scroll damping, in milliseconds. */
 const DAMPING = 90;
 
@@ -66,7 +34,7 @@ export function ease(t) {
 export const beatAt = (p) => Math.min(4, Math.floor(p * 4) + 1);
 
 /**
- * How far a pinned stage has travelled through its track.
+ * How far a pinned stage has traveled through its track.
  * @param {number} trackTop
  * @param {number} trackHeight
  * @param {number} stageHeight
@@ -75,28 +43,16 @@ export const beatAt = (p) => Math.min(4, Math.floor(p * 4) + 1);
 export const progressOf = (trackTop, trackHeight, stageHeight, pinTop) =>
   trackHeight > stageHeight ? clamp((pinTop - trackTop) / (trackHeight - stageHeight)) : 0;
 
-/** A point on a cursor path. Each leg bows a little, so the pointer glides instead of ruling a line. */
-function along(path, p) {
-  let i = 1;
-  while (i < path.length - 1 && path[i][0] < p) i += 1;
-  const [from, x0, y0] = path[i - 1];
-  const [to, x1, y1] = path[i];
-  const t = span(p, from, to);
-  const s = t * t * (3 - 2 * t);
-  const bow = 4 * s * (1 - s) * (i % 2 ? 0.09 : -0.09);
-  return [clamp(x0 + (x1 - x0) * s - (y1 - y0) * bow, 0, 100), clamp(y0 + (y1 - y0) * s + (x1 - x0) * bow, 0, 100)];
-}
-
 /**
- * Every custom property of one frame. A pure function of scroll progress, so scrubbing reverses exactly.
+ * Every scrubbed property of one frame. A pure function of scroll progress, so scrubbing reverses exactly.
+ * The cursors are not scrubbed: app/stage.css gives them one target per beat and glides them there, so
+ * they are never left part of the way when the scrolling stops.
  * @param {number} progress
  * @returns {Record<string, number>}
  */
 export function stageVars(progress) {
   const p = clamp(progress);
   const on = (from, to) => ease(span(p, from, to));
-  const [zx, zy] = along(ZEKE, p);
-  const [dx, dy] = along(DAD, p);
   return {
     '--p': p,
     // 01 · blueprint and grid
@@ -107,7 +63,7 @@ export function stageVars(progress) {
     '--v-type': on(0.27, 0.41),
     '--v-tokens': on(0.31, 0.44),
     '--v-plate': on(0.34, 0.48),
-    '--v-dad': on(0.24, 0.29),
+    '--v-andrew': on(0.24, 0.29),
     // 03 · the gate
     '--v-gate': on(0.5, 0.56),
     '--v-c1': on(0.56, 0.6),
@@ -120,10 +76,6 @@ export function stageVars(progress) {
     '--v-live': on(0.76, 0.8),
     '--v-route': on(0.79, 0.94),
     '--v-settle': on(0.9, 0.96),
-    '--zx': zx,
-    '--zy': zy,
-    '--dx': dx,
-    '--dy': dy,
   };
 }
 
@@ -142,8 +94,17 @@ function initStage(track) {
   const pinTop = () => parseFloat(getComputedStyle(stage).top) || 0;
   const read = () => progressOf(track.getBoundingClientRect().top, track.offsetHeight, stage.offsetHeight, pinTop());
 
+  /** Restarts the click on the cursors. The stylesheet holds it back until they have arrived. */
+  const click = (n) => {
+    delete track.dataset.landed;
+    void track.offsetWidth;
+    track.dataset.landed = String(n);
+  };
+
   const mark = (n) => {
     if (n === beat && track.dataset.beat) return;
+    // Not on arrival: data-mode is set once the first beat is already on screen.
+    if (track.dataset.mode) click(n);
     beat = n;
     track.dataset.beat = String(n);
     buttons.forEach((button, i) => button.setAttribute('aria-current', i === n - 1 ? 'step' : 'false'));
@@ -201,6 +162,7 @@ function initStage(track) {
     scrub = getComputedStyle(stage).position === 'sticky';
     track.removeAttribute('style');
     delete track.dataset.mode;
+    delete track.dataset.landed;
     if (scrub) {
       snap();
       near.observe(track);

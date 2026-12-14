@@ -2,7 +2,8 @@
 
    Every moving part reads a custom property. data-beat gives the settled value of each, used by the
    step buttons on phones and with reduced motion. On a pinned desktop public/studio.js writes the
-   same properties from scroll progress. The defaults are beat 4, so without JavaScript the finished
+   same properties from scroll progress, all but the cursors: those take their beat's target from these
+   frames and glide to it. The defaults are beat 4, so without JavaScript the finished
    sheet shows. Only transform, opacity, clip-path and stroke-dashoffset change. */
 
 /* ---------- beat frames (test/unit/studio.test.ts holds these to studio.js) ---------- */
@@ -15,7 +16,7 @@
   --v-type: 1;
   --v-tokens: 1;
   --v-plate: 1;
-  --v-dad: 1;
+  --v-andrew: 1;
   --v-gate: 1;
   --v-c1: 1;
   --v-c2: 1;
@@ -26,10 +27,12 @@
   --v-live: 1;
   --v-route: 1;
   --v-settle: 1;
-  --zx: 47;
-  --zy: 40;
-  --dx: 80;
-  --dy: 16;
+  --v-zu: 1;
+  --v-au: 0;
+  --zx: 5.5;
+  --zy: 88.5;
+  --ax: 61.7;
+  --ay: 9;
   position: relative;
 }
 
@@ -39,7 +42,7 @@
   --v-type: 0;
   --v-tokens: 0;
   --v-plate: 0;
-  --v-dad: 0;
+  --v-andrew: 0;
   --v-gate: 0;
   --v-c1: 0;
   --v-c2: 0;
@@ -50,10 +53,9 @@
   --v-live: 0;
   --v-route: 0;
   --v-settle: 0;
-  --zx: 48;
-  --zy: 46;
-  --dx: 96;
-  --dy: 24;
+  --v-zu: 0;
+  --zx: 57.7;
+  --zy: 9;
 }
 
 .draft__track[data-beat='2'] {
@@ -68,10 +70,9 @@
   --v-live: 0;
   --v-route: 0;
   --v-settle: 0;
-  --zx: 26;
-  --zy: 41;
-  --dx: 86;
-  --dy: 52;
+  --v-zu: 0;
+  --zx: 34;
+  --zy: 19;
 }
 
 .draft__track[data-beat='3'] {
@@ -80,10 +81,11 @@
   --v-live: 0;
   --v-route: 0;
   --v-settle: 0;
-  --zx: 50;
-  --zy: 74;
-  --dx: 92;
-  --dy: 72;
+  --v-zu: 0;
+  --zx: 53;
+  --zy: 72;
+  --ax: 84;
+  --ay: 72;
 }
 
 /* ---------- stage layout ---------- */
@@ -194,7 +196,7 @@
   position: relative;
   height: 1.6rem;
   border-bottom: var(--border-hairline);
-  background: repeating-linear-gradient(to right, var(--color-hairline-strong) 0 1px, transparent 1px calc(100% / 24)) left bottom / 100% 5px no-repeat;
+  background: repeating-linear-gradient(to right, var(--color-ruler-tick) 0 1px, transparent 1px calc(100% / 24)) left bottom / 100% 5px no-repeat;
   color: var(--color-ink-secondary);
   font-size: 0.625rem;
 }
@@ -293,7 +295,7 @@
 }
 
 .specimen__grid line {
-  stroke: var(--color-hairline);
+  stroke: var(--color-grid-line);
   stroke-width: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - clamp(0, var(--v-grid) * 1.6 - var(--wave, 0), 1));
@@ -954,6 +956,7 @@
 
 /* ---------- the two studio cursors (drawn inside the specimen; the visitor's pointer is untouched) ---------- */
 
+/* A layer the size of the canvas, so that a percentage translate is a place on the sheet. */
 .cursor {
   position: absolute;
   z-index: 2;
@@ -963,11 +966,17 @@
   transform: translate3d(calc(var(--zx) * 1%), calc(var(--zy) * 1%), 0);
 }
 
-.cursor--dad {
-  opacity: var(--v-dad);
-  transform: translate3d(calc(var(--dx) * 1%), calc(var(--dy) * 1%), 0);
+.cursor--zeke {
+  --up: var(--v-zu);
 }
 
+.cursor--andrew {
+  --up: var(--v-au);
+  opacity: var(--v-andrew);
+  transform: translate3d(calc(var(--ax) * 1%), calc(var(--ay) * 1%), 0);
+}
+
+/* A paper edge outside the shape keeps both pointers legible over the ink plate. */
 .cursor svg {
   position: absolute;
   top: 0;
@@ -975,27 +984,78 @@
   overflow: visible;
   fill: var(--color-ink);
   stroke: var(--color-canvas);
-  stroke-width: 1;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transform-origin: 0 0;
 }
 
 .cursor__tag {
   position: absolute;
-  top: 17px;
+  top: 15px;
   left: 9px;
-  padding: 0 7px;
+  border: 1px solid var(--color-canvas);
+  border-radius: var(--radius-pill);
+  padding: 1px 8px;
   background: var(--color-ink);
+  box-shadow: var(--shadow-float);
   color: var(--color-canvas);
   font-size: 0.6875rem;
-  line-height: 1.6;
+  line-height: 1.45;
+  white-space: nowrap;
+  transform: translate3d(0, calc(var(--up) * -28px), 0);
 }
 
-.cursor--dad svg {
+.cursor--andrew svg {
   fill: var(--accent);
 }
 
-.cursor--dad .cursor__tag {
+.cursor--andrew .cursor__tag {
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+/* The click: the pointer presses and a hairline ring leaves its tip. */
+.cursor::before {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  content: '';
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .draft__track[data-landed] .cursor--zeke svg,
+  .draft__track:is([data-landed='2'], [data-landed='3']) .cursor--andrew svg {
+    animation: press var(--dur-ui-slow) var(--ease-out) var(--dur-ui-max);
+  }
+
+  .draft__track[data-landed] .cursor--zeke::before,
+  .draft__track:is([data-landed='2'], [data-landed='3']) .cursor--andrew::before {
+    animation: ripple var(--dur-state-slow) var(--ease-out) var(--dur-ui-max);
+  }
+}
+
+@keyframes press {
+  40% {
+    transform: scale(0.82);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
 }
 
 /* ---------- discrete states: sheet number, status word and address ---------- */
@@ -1061,9 +1121,10 @@
     stroke-dashoffset var(--dur-state-slow) var(--ease-out);
 }
 
-.draft__track[data-mode='switch'] .cursor {
+/* Pinned or not, a cursor crosses to its next target in one glide and then holds still. */
+.draft__track[data-mode] :is(.cursor, .cursor__tag) {
   transition:
-    transform var(--dur-reveal) var(--ease-out),
+    transform var(--dur-state-slow) var(--ease-out),
     opacity var(--dur-state-slow) var(--ease-out);
 }
 
@@ -1077,10 +1138,6 @@
 
 .draft__track[data-mode='switch'] .check:nth-child(4) :is(.check__wait, .check__value, path) {
   transition-delay: calc(6 * var(--stagger-carousel));
-}
-
-.draft__track[data-mode='scrub'] .cursor {
-  will-change: transform;
 }
 
 /* ---------- the four beats as a ledger ---------- */
@@ -1272,7 +1329,7 @@
     max-width: calc((100vh - var(--header-h) - 10rem) * 1.5);
   }
 
-  /* The scrub rail: how far through the four beats the scroll has travelled. */
+  /* The scrub rail: how far through the four beats the scroll has traveled. */
   .draft__rail {
     position: absolute;
     top: var(--space-3);
@@ -1312,30 +1369,39 @@
 /* ---------- phone specimen: a portrait sheet on a 4-column grid ---------- */
 
 @media (max-width: 39.99rem) {
+  /* The portrait sheet has its own targets. Andrew keeps just above the plate. */
   .draft__track {
-    --zx: 40;
-    --zy: 30;
-    --dx: 80;
-    --dy: 31;
+    --v-zu: 1;
+    --v-au: 1;
+    --zx: 7;
+    --zy: 86;
+    --ax: 74;
+    --ay: 36.5;
   }
 
   .draft__track[data-beat='1'] {
-    --zx: 66;
-    --zy: 47;
+    --v-zu: 0;
+    --zx: 68;
+    --zy: 39;
   }
 
   .draft__track[data-beat='2'] {
-    --zx: 48;
-    --zy: 31;
-    --dx: 80;
-    --dy: 31;
+    --v-zu: 1;
+    --zx: 52;
+    --zy: 17;
   }
 
   .draft__track[data-beat='3'] {
-    --zx: 30;
-    --zy: 54;
-    --dx: 52;
-    --dy: 56;
+    --v-zu: 1;
+    --zx: 36;
+    --zy: 63;
+    --ax: 74;
+    --ay: 36.5;
+  }
+
+  .draft__track[data-beat='4'] {
+    --ax: 74;
+    --ay: 36.5;
   }
 
   .panel__head {

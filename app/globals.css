@@ -1,5 +1,5 @@
 /* InnoCloud studio site. Architectural editorial: hairlines, asymmetric spreads, no card grids.
-   Colours, timings and curves come from tokens only. Mobile first. */
+   Colors, timings and curves come from tokens only. Mobile first. */
 
 *,
 *::before,
@@ -233,6 +233,16 @@ main:focus {
 .button--primary:disabled {
   cursor: progress;
   opacity: 0.7;
+}
+
+/* The header's one anchor: solid ink, so it stays apart from the redline action in the hero. */
+.button--ink {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.button--ink:hover {
+  background: var(--color-ink-hover);
 }
 
 .button--quiet {

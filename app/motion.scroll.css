@@ -20,7 +20,8 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .work-item__media img {
+    /* Not the eager first screenshot on /work: it can be the largest paint, which never animates. */
+    .work-item__media img:not([loading='eager']) {
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 40%;

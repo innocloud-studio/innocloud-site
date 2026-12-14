@@ -55,7 +55,7 @@ function assertNoClientComponents(root) {
     .flatMap((dir) => walk(path.join(root, dir)))
     .filter((file) => /\.[jt]sx?$/.test(file) && /^\s*['"]use client['"]/m.test(fs.readFileSync(file, 'utf8')));
   if (offenders.length) {
-    throw new Error(`This site ships no framework runtime. Move client behaviour to public/studio.js or public/form.js:\n${offenders.join('\n')}`);
+    throw new Error(`This site ships no framework runtime. Move client behavior to public/studio.js or public/form.js:\n${offenders.join('\n')}`);
   }
 }
 
