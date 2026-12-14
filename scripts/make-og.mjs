@@ -25,7 +25,7 @@ const html = `<!doctype html><style>
 </style>
 <div class="top"><span style="font: 400 40px caslon">InnoCloud</span><div class="rule"></div></div>
 <h1>Websites built by hand, made to last.</h1>
-<div class="bottom"><span>Zeke &amp; Dad’s Web Studio</span><span>Pittsburgh, PA · innocloud.com</span></div>`;
+<div class="bottom"><span>InnoCloud Web Studio</span><span>Pittsburgh, PA · innocloud.com</span></div>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

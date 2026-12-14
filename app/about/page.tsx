@@ -4,7 +4,7 @@ import { PageIntro } from '@/components/PageIntro';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'InnoCloud is Zeke & Dad’s Web Studio: a father-and-son web studio in Pittsburgh, Pennsylvania.',
+  description: 'InnoCloud Web Studio is a father-and-son web studio in Pittsburgh, Pennsylvania.',
   alternates: { canonical: '/about' },
 };
 
@@ -19,7 +19,7 @@ export default function AboutPage() {
   return (
     <>
       <PageIntro label="About the studio" title="A father, a son and the work.">
-        <p className="lead">InnoCloud is Zeke &amp; Dad’s Web Studio, a small studio in Pittsburgh, Pennsylvania.</p>
+        <p className="lead">InnoCloud Web Studio is Zeke &amp; Andrew, father and son, working from Pittsburgh, Pennsylvania.</p>
         <p>
           When you write to us, the people who read it are the people who will design and engineer your site. There is no agency
           hand-off to a team you have never met, and no bloated retainer paying for someone else’s overhead.

@@ -1,6 +1,6 @@
 # innocloud.com
 
-The website of **InnoCloud** (Zeke & Dad's Web Studio, Pittsburgh), hosted on **Cloudflare Workers Static Assets**, with automatic PR previews on `innocloud.net` and human-approved production deploys to `innocloud.com`.
+The website of **InnoCloud Web Studio** (Pittsburgh), hosted on **Cloudflare Workers Static Assets**, with automatic PR previews on `innocloud.net` and human-approved production deploys to `innocloud.com`.
 
 ## Quick start
 

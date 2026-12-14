@@ -1,7 +1,7 @@
 /** Verified studio facts. No phone number or street address is published; do not invent one. */
 export const SITE = {
   name: 'InnoCloud',
-  studio: "Zeke & Dad's Web Studio",
+  studio: 'InnoCloud Web Studio',
   url: 'https://innocloud.com',
   email: 'zeke@innocloud.com',
   city: 'Pittsburgh',
@@ -24,8 +24,8 @@ export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? 
  */
 export const ANALYTICS_BEACON = {
   src: 'https://static.cloudflareinsights.com/beacon.min.js',
-  /** The data-cf-beacon value exactly as it was on main. */
-  data: '{"token": "31f40c5fd4f246edae798fe5b8da39a3"}',
+  /** The data-cf-beacon value of the standalone Web Analytics site for innocloud.com. */
+  data: '{"token": "343f0d2f39d8475eb7d92e035baa4d3e"}',
 };
 
 export const NAV = [

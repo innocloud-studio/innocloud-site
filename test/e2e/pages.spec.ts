@@ -120,7 +120,7 @@ test('loads Cloudflare Web Analytics with the site token, as the content securit
   const beacon = page.locator(`script[src="${BEACON_SRC}"]`);
   await expect(beacon).toHaveCount(1);
   await expect(beacon).toHaveAttribute('defer', '');
-  await expect(beacon).toHaveAttribute('data-cf-beacon', '{"token": "31f40c5fd4f246edae798fe5b8da39a3"}');
+  await expect(beacon).toHaveAttribute('data-cf-beacon', '{"token": "343f0d2f39d8475eb7d92e035baa4d3e"}');
   expect(await page.evaluate(() => (window as { analyticsStubRan?: boolean }).analyticsStubRan)).toBe(true);
 });
 
@@ -238,6 +238,16 @@ for (const width of [320, 375, 1280]) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('every page footer and the about page use the studio name', async ({ page }) => {
+  for (const [route] of ROUTES) {
+    await page.goto(route);
+    await expect(page.locator('footer')).toContainText('InnoCloud Web Studio');
+    expect(await page.content(), route).not.toMatch(/Zeke (&|&amp;|and) Dad/);
+  }
+  await page.goto('/about');
+  await expect(page.getByRole('main')).toContainText('InnoCloud Web Studio is Zeke & Andrew, father and son');
+});
 
 test('no page shows placeholder wording', async ({ page }) => {
   for (const [route] of ROUTES) {

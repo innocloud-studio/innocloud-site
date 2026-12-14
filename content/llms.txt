@@ -1,6 +1,6 @@
 # InnoCloud
 
-> InnoCloud (Zeke & Dad's Web Studio) is a father-and-son web studio in Pittsburgh, PA. It designs and engineers static websites served from Cloudflare's global edge, on domains the client owns.
+> InnoCloud Web Studio is a father-and-son web studio in Pittsburgh, PA. It designs and engineers static websites served from Cloudflare's global edge, on domains the client owns.
 
 Contact: zeke@innocloud.com
 
