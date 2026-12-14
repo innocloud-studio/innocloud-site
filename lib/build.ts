@@ -23,13 +23,13 @@ export const BEATS = [
 ] as const;
 
 /**
- * The studio gate's results for this site, measured on 2026-12-13 against a local production
- * server. LCP medians with the CPU slowed 4x ran from 84 to 92 ms, and the slower one is shown. It
- * rises on a busy machine and is not what visitors see over a network. Measure again before
- * changing these.
+ * The studio gate's results for this site, measured on 2026-12-14 against a local production
+ * server with the analytics beacon loading. LCP medians with the CPU slowed 4x ran from 100 to 104 ms,
+ * and the slower one is shown. It rises on a busy machine and is not what visitors see over a network.
+ * Measure again before changing these.
  */
 export const LAB_RUN = [
-  { label: 'LCP', value: '92 ms' },
+  { label: 'LCP', value: '104 ms' },
   { label: 'CLS', value: '0.0000' },
   { label: 'AXE', value: '0' },
   { label: 'React', value: '0 KB' },

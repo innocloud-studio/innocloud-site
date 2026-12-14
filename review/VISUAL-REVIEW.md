@@ -74,6 +74,7 @@ Open every file. Verdict = `ok` or the flaw seen (spacing balance, type hierarch
 | Q14 | `/work` largest element was a lazy-loaded screenshot | first shot loads eagerly (`components/WorkList.tsx`); no longer needed after Q16 | no visual change |
 | Q15 | the specimen's plate and status bar still read as placeholders | plate set in Caslon on CSS cap, x and baseline rules (`app/stage.css`); wording says "example page" | beat 2 at 320, 375 and 1280, light and dark |
 | Q16 | a client photograph whose releases are unconfirmed sat in a public repository | screenshot removed; a typographic card in its slot (`components/WorkList.tsx`, `app/globals.css`) | `home` and `work` at 320, 375 and 1280, light and dark |
+| Q17 | analytics added on `main` made the privacy wording and the lab LCP figure untrue | wording rewritten (`app/privacy/page.tsx`); figure 92 → 104 ms (`lib/build.ts`) | `/privacy` at 375 and 1280, light |
 
 The 42 captures were regenerated after Q14 with probes clean. The areas Q11 to Q13 change were re-read in separate captures.
 

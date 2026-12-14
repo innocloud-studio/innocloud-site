@@ -20,7 +20,7 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 
 ## How it works
 
-- Pages are built with Next.js as a **static export**. `scripts/postbuild.mjs` then removes the framework's JavaScript, so the only scripts shipped are `public/studio.js` (every page) and `public/form.js` (the contact form). Neither needs a build step. Do not add `'use client'` components: the build fails on them.
+- Pages are built with Next.js as a **static export**. `scripts/postbuild.mjs` then removes the framework's JavaScript, so the only scripts of our own are `public/studio.js` (every page) and `public/form.js` (the contact form). Neither needs a build step. Production builds also load the Cloudflare Web Analytics beacon. Do not add `'use client'` components: the build fails on them.
 - Cloudflare serves `out/` directly. The Worker (`src/worker.ts`) runs **only** for `/api/*`.
 - `wrangler.jsonc` has a `build.command`, so `wrangler deploy` builds the site itself. The GitHub workflows need no build step.
 - Only `--env production` builds an indexable site, with `sitemap.xml`, `llms.txt` and structured data. Everything else is `noindex` with `Disallow: /`.
@@ -91,7 +91,7 @@ Same-origin check, hidden honeypot field, 16 KB body limit, field validation, an
 $0 a month at a studio site's traffic: static asset requests are free, and `/api/contact` fits in the Workers free tier.
 
 ## Analytics & SEO Basics (Default Free Stack)
-- **Cloudflare Web Analytics (`$0`, zero cookies):** Enable in the client's Cloudflare dashboard (**Analytics & Logs → Web Analytics**). `public/_headers` already allowlists `https://static.cloudflareinsights.com` (`script-src`) and `https://cloudflareinsights.com` (`connect-src`). If a Cloudflare Workers Static Assets custom domain does not auto-inject the beacon, add this single tag before `</head>` in `public/index.html`:
+- **Cloudflare Web Analytics (`$0`, zero cookies):** Enable in the client's Cloudflare dashboard (**Analytics & Logs → Web Analytics**). `public/_headers` already allowlists `https://static.cloudflareinsights.com` (`script-src`) and `https://cloudflareinsights.com` (`connect-src`). A Cloudflare Workers Static Assets custom domain does not inject the beacon by itself, so this site renders the tag from `app/layout.tsx` on production builds only, with its site token in `lib/site.ts`. For a client site, add this single tag before `</head>`:
   ```html
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "<SITE_TOKEN>"}'></script>
   ```

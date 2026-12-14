@@ -18,6 +18,16 @@ export const IS_PRODUCTION = process.env.NEXT_PUBLIC_SITE_ENV === 'production';
  */
 export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
+/**
+ * Cloudflare Web Analytics for innocloud.com. The token is a public site token: it ships in every page.
+ * postbuild keeps this one outside script, public/_headers allows its two hosts, and /privacy describes it.
+ */
+export const ANALYTICS_BEACON = {
+  src: 'https://static.cloudflareinsights.com/beacon.min.js',
+  /** The data-cf-beacon value exactly as it was on main. */
+  data: '{"token": "31f40c5fd4f246edae798fe5b8da39a3"}',
+};
+
 export const NAV = [
   { href: '/work', label: 'Work' },
   { href: '/services', label: 'Services' },

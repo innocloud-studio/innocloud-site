@@ -24,6 +24,14 @@ describe('stripRuntime', () => {
     expect(out).not.toMatch(/\/_next\/[^"]*\.js/);
   });
 
+  it('keeps the Cloudflare Web Analytics beacon, and no other script from another origin', () => {
+    const tag = (src: string) => `<script defer="" src="${src}" data-cf-beacon="{&quot;token&quot;:&quot;t&quot;}"></script>`;
+    const beacon = tag('https://static.cloudflareinsights.com/beacon.min.js');
+    expect(stripRuntime(beacon)).toBe(beacon);
+    expect(stripRuntime(tag('https://static.cloudflareinsights.com.example.org/beacon.min.js'))).toBe('');
+    expect(stripRuntime(tag('https://example.org/beacon.min.js'))).toBe('');
+  });
+
   it('keeps structured data, our own scripts, styles and fonts', () => {
     expect(out).toContain('application/ld+json');
     expect(out).toContain('src="/form.js"');

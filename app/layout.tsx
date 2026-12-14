@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { JsonLd } from '@/components/JsonLd';
-import { IS_PRODUCTION, SITE } from '@/lib/site';
+import { ANALYTICS_BEACON, IS_PRODUCTION, SITE } from '@/lib/site';
 import { display, mono, sans } from './fonts';
 import './styles/tokens.css';
 import './styles/brand.tokens.css';
@@ -53,9 +53,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
-        {/* One polite announcer for the copy buttons. The script is the site's only one outside /contact. */}
+        {/* One polite announcer for the copy buttons. studio.js is the only script of our own outside /contact. */}
         <span className="visually-hidden" data-copy-status="" aria-live="polite" />
         <script type="module" src="/studio.js" defer />
+        {/* Production only, so that previews and local work are not counted as visits. */}
+        {IS_PRODUCTION ? (
+          <script defer src={ANALYTICS_BEACON.src} data-cf-beacon={ANALYTICS_BEACON.data} />
+        ) : null}
         {IS_PRODUCTION ? <JsonLd data={ORGANIZATION} /> : null}
       </body>
     </html>

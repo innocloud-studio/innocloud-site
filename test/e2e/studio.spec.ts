@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, stubAnalytics, test, type Page } from './fixtures';
 
 const EMAIL = 'zeke@innocloud.com';
 const ROUTES = ['/', '/work', '/services', '/about', '/contact', '/privacy'];
@@ -267,6 +267,7 @@ for (const width of [375, 320]) {
 
 test('unpinned on a short window, the whole sheet fits below the header', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1366, height: 657 }, reducedMotion: 'reduce' });
+  await stubAnalytics(context);
   const page = await context.newPage();
   await page.goto('/#process');
   const sheet = await page.locator('.specimen').boundingBox();

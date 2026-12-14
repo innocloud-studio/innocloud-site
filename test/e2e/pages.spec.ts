@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { BEACON_SRC, expect, test, type Page } from './fixtures';
 
 const ROUTES = [
   ['/', 'Websites built by hand, made to last.'],
@@ -71,11 +71,13 @@ test('an unknown address shows the site 404 with a 404 status', async ({ page })
 test('ships no framework JavaScript, and uses the studio fonts on a first visit', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (request) => {
-    if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
+    const url = request.url();
+    if (request.resourceType() === 'script') scripts.push(url === BEACON_SRC ? url : new URL(url).pathname);
   });
   for (const [route] of ROUTES) await page.goto(route, { waitUntil: 'networkidle' });
-  expect([...new Set(scripts)].sort()).toEqual(['/form.js', '/studio.js']);
+  expect([...new Set(scripts)].sort()).toEqual(['/form.js', '/studio.js', BEACON_SRC]);
   expect(scripts.filter((s) => s === '/studio.js')).toHaveLength(ROUTES.length);
+  expect(scripts.filter((s) => s === BEACON_SRC)).toHaveLength(ROUTES.length);
   await page.goto('/', { waitUntil: 'networkidle' });
   const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family));
   expect(loaded.length).toBeGreaterThanOrEqual(3);
@@ -113,9 +115,30 @@ test('lists all five live previews with safe new-tab links and sized images', as
   }
 });
 
+test('loads Cloudflare Web Analytics with the site token, as the content security policy allows', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const beacon = page.locator(`script[src="${BEACON_SRC}"]`);
+  await expect(beacon).toHaveCount(1);
+  await expect(beacon).toHaveAttribute('defer', '');
+  await expect(beacon).toHaveAttribute('data-cf-beacon', '{"token": "31f40c5fd4f246edae798fe5b8da39a3"}');
+  expect(await page.evaluate(() => (window as { analyticsStubRan?: boolean }).analyticsStubRan)).toBe(true);
+});
+
+test('the privacy page describes the analytics the site loads', async ({ page }) => {
+  await page.goto('/privacy');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Cloudflare Web Analytics');
+  await expect(main).toContainText('sets no cookies');
+  await expect(main).not.toContainText(/do not use analytics/i);
+  await expect(main).toContainText('Effective December 14, 2026');
+});
+
 test('sends the security, caching and indexing headers', async ({ page, request }) => {
   const html = (await request.get('/')).headers();
-  expect(html['content-security-policy']).toContain("script-src 'self' https://challenges.cloudflare.com;");
+  expect(html['content-security-policy']).toContain(
+    "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com;",
+  );
+  expect(html['content-security-policy']).toContain("connect-src 'self' https://cloudflareinsights.com;");
   expect(html['content-security-policy']).not.toContain('unsafe-inline');
   expect(html['strict-transport-security']).toContain('max-age=31536000');
   expect(html['x-content-type-options']).toBe('nosniff');

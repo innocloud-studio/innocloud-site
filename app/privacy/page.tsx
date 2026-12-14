@@ -4,15 +4,17 @@ import { SITE, TURNSTILE_SITE_KEY } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: 'What the InnoCloud website collects when you send an inquiry, and what it does not.',
+  description: 'What the InnoCloud website collects when you visit or send an inquiry, and what it does not.',
   alternates: { canonical: '/privacy' },
 };
 
 export default function PrivacyPage() {
   return (
     <>
-      <PageIntro label="Effective December 13, 2026" title="Privacy.">
-        <p className="lead">The short version: we collect what you type into the project form, and use it to reply to you.</p>
+      <PageIntro label="Effective December 14, 2026" title="Privacy.">
+        <p className="lead">
+          The short version: we count visits without cookies, and we use what you type into the project form to reply to you.
+        </p>
       </PageIntro>
       <section className="section section--flush" aria-label="Privacy details">
         <div className="wrap split">
@@ -35,10 +37,17 @@ export default function PrivacyPage() {
                 ? ' Cloudflare Turnstile also checks that the form is sent by a person; it loads when you start using the form.'
                 : ''}
             </p>
-            <h2 className="t-title">Cookies and tracking</h2>
+            <h2 className="t-title">Analytics and cookies</h2>
             <p>
-              We do not use analytics, advertising or tracking cookies or scripts. Fonts and images are served from this site.
+              We count visits with Cloudflare Web Analytics. It loads a small script from Cloudflare that reports the page you
+              viewed, the page that linked you here and how fast the page loaded. Its reports group visits by country, browser,
+              operating system and device type.
             </p>
+            <p>
+              It sets no cookies. Cloudflare states that the script stores nothing on your device and that your IP address is
+              discarded, not stored.
+            </p>
+            <p>We do not use advertising or tracking cookies. Fonts and images are served from this site.</p>
             <h2 className="t-title">Hosting</h2>
             <p>
               The site runs on Cloudflare, which processes each request in order to deliver it and may keep standard server logs under
