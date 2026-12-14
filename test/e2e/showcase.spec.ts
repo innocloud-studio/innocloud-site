@@ -1,35 +1,8 @@
 import { PROJECTS } from '../../lib/work';
-import { expect, test, type Page } from './fixtures';
+import { expect, test } from './fixtures';
+import { frame, resting, settle, state, timing } from './preview';
 
 const HOSTS = ['totalproperty', 'boazfishing', 'mariam', 'charlestoncoptic'].map((slug) => `${slug}.innocloud.net`);
-
-const frame = (page: Page, index = 0) => page.locator('.frame').nth(index);
-
-/** How far the capture has moved, how far it can, and what the rail and progress show. */
-const state = (page: Page, index = 0) =>
-  frame(page, index).evaluate((el) => {
-    const pan = el.querySelector<HTMLElement>('.frame__pan')!;
-    const view = el.querySelector<HTMLElement>('.frame__viewport')!;
-    return {
-      y: Math.round(new DOMMatrix(getComputedStyle(pan).transform).m42),
-      travel: pan.offsetHeight - view.clientHeight,
-      progress: new DOMMatrix(getComputedStyle(el.querySelector('.frame__progress')!).transform).d,
-      rail: getComputedStyle(el.querySelector('.frame__rail')!).opacity,
-    };
-  });
-
-/** Jumps every running transition in a frame to its end, so no test waits out the six-second glide. */
-const settle = (page: Page, index = 0) =>
-  frame(page, index).evaluate((el) => {
-    for (const animation of el.getAnimations({ subtree: true })) animation.finish();
-  });
-
-const timing = (page: Page) =>
-  frame(page)
-    .locator('.frame__pan')
-    .evaluate((el) => el.getAnimations().map((a) => a.effect!.getTiming()).map((t) => [t.delay, t.duration]));
-
-const resting = { y: 0, progress: 0, rail: '0' };
 
 for (const route of ['/', '/work']) {
   test.describe(`previews on ${route}`, () => {
@@ -142,7 +115,7 @@ test('the keyboard reaches the preview pill, which pans and returns', async ({ p
   // Its name is what it shows, then whose preview it is.
   await expect(pill).toHaveAccessibleName(/^Preview full page ?: Total Property Management$/);
   await page.keyboard.press('Enter');
-  await expect(frame(page)).toHaveAttribute('data-panning', '');
+  await expect(frame(page)).toHaveAttribute('data-panning', 'down');
   await settle(page);
   const panned = await state(page);
   expect(panned.y).toBe(-panned.travel);
@@ -176,13 +149,85 @@ test.describe('on a phone', () => {
   });
 });
 
-test('under reduced motion the preview stays still and offers no pill', async ({ page }) => {
+test('a click on the pill takes a mouse user down and back up, and opens nothing', async ({ page, context }) => {
+  const opened: unknown[] = [];
+  context.on('page', (p) => opened.push(p));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const pill = frame(page).locator('.frame__toggle');
+  await pill.scrollIntoViewIfNeeded();
+  // Pointing at the pill brings it back while the preview moves behind it.
+  await pill.hover();
+  await expect(pill).toHaveCSS('opacity', '1');
+
+  await pill.click();
+  await expect(frame(page)).toHaveAttribute('data-panning', 'down');
+  await expect(pill.getByText('Back to top')).toBeVisible();
+  await settle(page);
+  const panned = await state(page);
+  expect(panned.y).toBe(-panned.travel);
+
+  // Back up, and held there with the pointer still inside.
+  await pill.click();
+  await expect(frame(page)).toHaveAttribute('data-panning', 'up');
+  await settle(page);
+  expect(await state(page)).toMatchObject(resting);
+  expect(await timing(page)).toEqual([]);
+
+  await pill.click();
+  await settle(page);
+  expect((await state(page)).y).toBe(-panned.travel);
+  expect(opened).toEqual([]);
+});
+
+test('once a glide has arrived, the pill offers the way back', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await frame(page).locator('.frame__viewport').hover();
+  await expect.poll(() => timing(page)).toEqual([[200, 6000]]);
+  await settle(page);
+  const pill = frame(page).locator('.frame__toggle');
+  await pill.hover();
+  await expect(pill.getByText('Back to top')).toBeVisible();
+  await pill.click();
+  await settle(page);
+  expect((await state(page)).y).toBe(0);
+});
+
+test('a preview whose lazy screenshot has not arrived still knows how far to travel', async ({ page }) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/work/*.{avif,webp}', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  const image = frame(page).locator('img');
+  await expect(image).toHaveAttribute('loading', 'lazy');
+  await frame(page).locator('.frame__viewport').hover();
+  expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(0);
+  const before = await state(page);
+  expect(before.travel).toBeGreaterThan(300);
+
+  release();
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  await settle(page);
+  expect(await state(page)).toMatchObject({ y: -before.travel, travel: before.travel });
+});
+
+test('under reduced motion nothing glides, and the pill jumps down and back', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/', { waitUntil: 'networkidle' });
   await frame(page).locator('.frame__viewport').hover();
-  await expect(frame(page).locator('.frame__toggle')).toBeHidden();
-  await expect(frame(page).locator('.frame__rail')).toBeHidden();
   expect(await timing(page)).toEqual([]);
+  expect((await state(page)).y).toBe(0);
+  await expect(frame(page).locator('.frame__rail')).toBeHidden();
+
+  const pill = frame(page).locator('.frame__toggle');
+  await expect(pill.getByText('Preview full page')).toBeVisible();
+  await pill.click();
+  const panned = await state(page);
+  expect(panned.y).toBe(-panned.travel);
+  expect(await timing(page)).toEqual([]);
+  await pill.click();
   expect((await state(page)).y).toBe(0);
 });
 

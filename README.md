@@ -44,7 +44,7 @@ The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure ag
 
 ### The preview windows
 
-Each project in `lib/work.ts` shows a capture about two and a half to three screens tall inside a plain browser frame. A mouse resting on it glides down the page; touch and keyboard use the pill. It is CSS (`app/globals.css`) plus a few lines in `public/studio.js` that flip one attribute: no iframe and no inner scroll box, so the page keeps the wheel. Under reduced motion the top of the page stays still.
+Each project in `lib/work.ts` shows a capture about two and a half to three screens tall inside a plain browser frame. A mouse or pen resting on it glides down the page; the pill takes it down and back for a click, a tap or the keyboard. It is CSS (`app/globals.css`) plus a few lines in `public/studio.js` that set attributes: no iframe and no inner scroll box, so the page keeps the wheel. Which pointer is in use is read from each pointer event, not from `(hover: hover)` or `(pointer: fine)`, which are both false on a touchscreen laptop whose trackpad works. Without the script, plain `:hover` still pans. Under reduced motion nothing glides: the pill jumps down and back.
 
 Portfolio images are committed, and this repository is public. To retake them, run `npm run capture:work`, then **look at every image** before committing it: identifiable people, above all children, stay out of frame (the Boaz Fishing window starts below its photographs, and the script stops if one slips in). If a capture's height changes, copy it into `shot.height`.
 

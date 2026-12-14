@@ -257,13 +257,38 @@ function initCopy(buttons) {
 }
 
 /**
- * Touch and keyboard reach a full-page preview through its pill. This only flips an attribute;
- * app/globals.css does the moving, and hides the pill for visitors who prefer reduced motion.
+ * The full-page previews. A mouse or pen over a window glides it down; the pill takes it down or puts it
+ * back, for a click, a finger or the keyboard. This only sets attributes; app/globals.css does the moving.
+ * The pointer is read from each event, because a touchscreen laptop answers media queries as a touch
+ * device while its trackpad is in use.
  */
-function initPreviews(buttons) {
-  for (const button of buttons) {
-    button.setAttribute('data-ready', '');
-    button.addEventListener('click', () => button.closest('.frame').toggleAttribute('data-panning'));
+function initPreviews(frames) {
+  for (const frame of frames) {
+    const view = frame.querySelector('.frame__viewport');
+    view.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType === 'touch') return;
+      if (frame.dataset.panning === 'up') delete frame.dataset.panning;
+      frame.setAttribute('data-hover', '');
+    });
+    view.addEventListener('pointerleave', ({ pointerType }) => {
+      if (pointerType === 'touch') return;
+      frame.removeAttribute('data-hover');
+      frame.removeAttribute('data-arrived');
+      // A mouse moving away puts the page back. A pen lifting off a tap also "leaves", so it keeps its choice.
+      if (pointerType === 'mouse' || frame.dataset.panning === 'up') delete frame.dataset.panning;
+    });
+    // The hover glide reached the foot of the page: the pill now offers the way back.
+    view.addEventListener('transitionend', ({ target, propertyName }) => {
+      if (propertyName !== 'transform' || !target.matches('.frame__pan')) return;
+      if (frame.hasAttribute('data-hover') && !frame.dataset.panning) frame.setAttribute('data-arrived', '');
+    });
+    frame.querySelector('[data-preview-toggle]').addEventListener('click', () => {
+      // A glide still on its way carries on down; only a page that is all the way down goes back.
+      const down = frame.dataset.panning === 'down' || frame.hasAttribute('data-arrived');
+      frame.removeAttribute('data-arrived');
+      frame.dataset.panning = down ? 'up' : 'down';
+    });
+    frame.setAttribute('data-ready', '');
   }
 }
 
@@ -288,7 +313,7 @@ if (typeof document !== 'undefined') {
   if (track) requestAnimationFrame(() => setTimeout(initStage, 0, track));
   document.querySelectorAll('[data-paths]').forEach(initPaths);
   initCopy(document.querySelectorAll('[data-copy]'));
-  initPreviews(document.querySelectorAll('[data-preview-toggle]'));
+  initPreviews(document.querySelectorAll('.frame'));
   const bar = document.querySelector('.site-header__progress');
   if (bar) initProgress(bar);
 }

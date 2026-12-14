@@ -39,9 +39,9 @@ function Shot({ slug, shot, eager }: { slug: string; shot: Project['shot']; eage
 }
 
 /**
- * A preview in a plain browser window. The capture is taller than the window: resting a mouse on it,
- * or pressing the pill, glides down the page. CSS moves it; public/studio.js only toggles a data
- * attribute for the pill. No frame scrolls on its own, so the page's own scrolling is never taken.
+ * A preview in a plain browser window. The capture is taller than the window: resting a mouse or pen on
+ * it, or pressing the pill, glides down the page. public/studio.js sets data attributes and CSS moves it.
+ * No frame scrolls on its own, so the page's own scrolling is never taken.
  */
 export function BrowserFrame({ project, eager }: { project: Project; eager: boolean }) {
   const { slug, name, url, shot } = project;

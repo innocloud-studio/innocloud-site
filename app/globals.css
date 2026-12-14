@@ -696,7 +696,7 @@ main:focus {
   transition: opacity var(--dur-ui-slow) var(--ease-out);
 }
 
-.frame__toggle[data-ready] {
+.frame[data-ready] .frame__toggle {
   visibility: visible;
 }
 
@@ -734,26 +734,17 @@ main:focus {
   display: none;
 }
 
-.frame[data-panning] .frame__toggle .frame__label:not(.frame__label--close) {
-  display: none;
-}
-
-.frame[data-panning] .frame__toggle .frame__label--close {
-  display: inline;
-}
-
 @media (scripting: none) {
   .frame__toggle {
     display: none;
   }
 }
 
-/* A mouse rests on the window itself; the pill is then only a hint, and lets the click through. */
-@media (hover: hover) and (pointer: fine) {
-  .frame__toggle {
-    pointer-events: none;
-  }
-
+/*
+ * Wording only; public/studio.js decides what moves. any-hover rather than hover: a touchscreen laptop
+ * names its touchscreen first and still has a trackpad.
+ */
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .frame__toggle:not(:focus-visible) .frame__label--open {
     display: none;
   }
@@ -761,55 +752,77 @@ main:focus {
   .frame__toggle:not(:focus-visible) .frame__label--hover {
     display: inline;
   }
+}
 
+/* Pinned down by the pill, or a glide that has arrived with the pointer now on the pill. */
+.frame[data-panning='down'] .frame__toggle .frame__label:not(.frame__label--close),
+.frame[data-arrived] .frame__toggle .frame__label:not(.frame__label--close) {
+  display: none;
+}
+
+.frame[data-panning='down'] .frame__toggle .frame__label--close,
+.frame[data-arrived] .frame__toggle .frame__label--close {
+  display: inline;
+}
+
+@media (hover: hover) {
   .frame__bar:hover .icon {
     transform: translate3d(2px, -2px, 0);
   }
 }
 
+/* The pill's own choice. Under reduced motion this is a jump; the glide is added below. */
+.frame[data-panning='down'] .frame__pan {
+  transform: translate3d(0, calc(100cqh - 100%), 0);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .frame[data-panning] .frame__pan {
-    transform: translate3d(0, calc(100cqh - 100%), 0);
+  .frame[data-panning='down'] .frame__pan {
     transition: transform var(--dur-pan) var(--ease-exit);
   }
 
-  .frame[data-panning] .frame__progress {
+  .frame[data-panning='down'] .frame__progress {
     transform: scaleY(1);
     transition: transform var(--dur-pan) var(--ease-exit);
   }
 
-  .frame[data-panning] .frame__rail {
+  .frame[data-panning='down'] .frame__rail {
     opacity: 1;
     transition: opacity var(--dur-ui-slow) var(--ease-out);
   }
-}
 
-/* The delay is the hover intent: a pointer passing over moves nothing. Leaving returns at once. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .frame__viewport:hover .frame__pan {
+  /*
+   * A mouse or pen is over the window (data-hover). Plain :hover is only for a page where studio.js
+   * never ran: after a tap it sticks, which would hold the preview down.
+   * The delay is the hover intent: a pointer passing over moves nothing. Leaving returns at once.
+   */
+  .frame[data-hover]:not([data-panning]) .frame__pan,
+  .frame:not([data-ready]) .frame__viewport:hover .frame__pan {
     transform: translate3d(0, calc(100cqh - 100%), 0);
     transition: transform var(--dur-pan) var(--ease-exit) var(--delay-intent);
   }
 
-  .frame__viewport:hover .frame__progress {
+  .frame[data-hover]:not([data-panning]) .frame__progress,
+  .frame:not([data-ready]) .frame__viewport:hover .frame__progress {
     transform: scaleY(1);
     transition: transform var(--dur-pan) var(--ease-exit) var(--delay-intent);
   }
 
-  .frame__viewport:hover .frame__rail {
+  .frame[data-hover]:not([data-panning]) .frame__rail,
+  .frame:not([data-ready]) .frame__viewport:hover .frame__rail {
     opacity: 1;
     transition: opacity var(--dur-ui-slow) var(--ease-out) var(--delay-intent);
   }
 
-  .frame__viewport:hover .frame__toggle:not(:focus-visible) {
+  /* The pill gets out of the way of the glide, and comes back when pointed at. */
+  .frame[data-hover]:not([data-panning]) .frame__toggle:not(:hover, :focus-visible) {
     opacity: 0;
     transition: opacity var(--dur-ui-slow) var(--ease-out) var(--delay-intent);
   }
 }
 
-/* Reduced motion keeps the top of the page, still. */
+/* Reduced motion has no glide to measure. */
 @media (prefers-reduced-motion: reduce) {
-  .frame__toggle,
   .frame__rail {
     display: none;
   }

@@ -7,6 +7,16 @@ Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.
 
 The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
 
+## Pass 5 — preview on touchscreen laptops (2026-12-14)
+
+Reported on a real Chromebook: resting the trackpad pointer on a preview did nothing. The pan was gated on `(hover: hover) and (pointer: fine)`, which is false there. Captured in emulation at 1366x768 (Chromium as a laptop and as a touch-first hybrid, reduced motion, WebKit); not re-captured on the Chromebook.
+
+| # | Flaw | Fix | Checked on |
+|---|---|---|---|
+| Q32 | no hover pan on a touchscreen laptop | the pointer is read from each `pointerenter` (`mouse`, `pen`), not from media queries | hybrid rest, mid-glide, foot of page |
+| Q33 | a click on the pill fell through to the client's site | the pill takes clicks: down, then back to top; it returns to full strength when pointed at | pill over the foot of the page reads "Back to top" |
+| Q34 | reduced motion hid the pill, so the rest of the page could not be seen | the pill shows and jumps down and back; no glide, no rail | reduced motion rest and after one click |
+
 ## Pass 4 (2026-12-14): four builds, browser frames, new hero, comparison ledger, ink band
 
 42 captures regenerated against `wrangler dev` (production build, port 8795), probes clean, read as contact sheets. Also read: hero, work, ledger and closing band in dark mode at 1280 and 375; the preview at rest, mid-pan and after a tap, in Chromium and in WebKit (iPhone 13 and desktop Safari profiles).
