@@ -147,10 +147,53 @@ test('the production build is indexable and publishes its metadata', async ({ pa
   expect((await request.get(new URL(card!).pathname)).headers()['content-type']).toBe('image/png');
 });
 
-test('the first screenshot on /work is not lazy, since it is the largest thing on the first screen', async ({ page }) => {
+test('no screenshot on /work is fetched eagerly, since the first screen is a typographic card', async ({ page }) => {
   await page.goto('/work');
   const shots = page.locator('.work-item__media img');
-  await expect(shots.first()).toHaveAttribute('loading', 'eager');
-  await expect(shots.first()).toHaveAttribute('fetchpriority', 'high');
-  await expect(shots.nth(1)).toHaveAttribute('loading', 'lazy');
+  await expect(shots).toHaveCount(4);
+  for (const shot of await shots.all()) await expect(shot).toHaveAttribute('loading', 'lazy');
+});
+
+for (const route of ['/', '/work']) {
+  test(`Dragon's Den is a typographic card with no photograph on ${route}`, async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
+    await page.goto(route, { waitUntil: 'networkidle' });
+    const item = page.locator('.work-item').first();
+    await expect(item.locator('img, picture')).toHaveCount(0);
+    const card = item.locator('.work-card');
+    for (const text of ['Nonprofit ropes course & youth programs', 'Dragon\'s Den Pittsburgh', 'Edge Static', 'Self-hosted assets', 'dragonsden.innocloud.net']) {
+      await expect(card).toContainText(text);
+    }
+    // The card is a picture of the entry; the real title and link stay in the text beside it.
+    await expect(item.locator('.work-item__media')).toHaveAttribute('aria-hidden', 'true');
+    await expect(item.locator('.work-item__media')).toHaveAttribute('href', 'https://dragonsden.innocloud.net');
+    await expect(item.getByRole('heading', { name: 'Dragon\'s Den Pittsburgh' })).toBeVisible();
+    await expect(item.getByRole('link', { name: /Visit live preview/ })).toBeVisible();
+    expect(requested.filter((url) => url.includes('/work/dragonsden'))).toEqual([]);
+  });
+}
+
+for (const width of [320, 375, 1280]) {
+  test(`the typographic card fits its frame at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/work', { waitUntil: 'networkidle' });
+    const overflow = await page.locator('.work-card').evaluate((card) => {
+      const frame = card.closest('.work-item__media')!.getBoundingClientRect();
+      return Math.max(
+        ...[...card.querySelectorAll('*')].map((el) => {
+          const box = el.getBoundingClientRect();
+          return Math.max(box.bottom - frame.bottom, box.right - frame.right, frame.top - box.top, frame.left - box.left);
+        }),
+      );
+    });
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test('no page shows placeholder wording', async ({ page }) => {
+  for (const [route] of ROUTES) {
+    await page.goto(route);
+    expect(await page.content(), route).not.toMatch(/placeholder|your photograph/i);
+  }
 });

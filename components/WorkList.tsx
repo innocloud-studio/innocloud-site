@@ -1,23 +1,36 @@
 import { PROJECTS, type Project } from '@/lib/work';
 import { ArrowOut } from './Arrow';
 
-function Shot({ project, eager = false }: { project: Project; eager?: boolean }) {
-  const set = (ext: string) => `/work/${project.slug}-640.${ext} 640w, /work/${project.slug}-1280.${ext} 1280w`;
+function Shot({ slug, alt }: { slug: string; alt: string }) {
+  const set = (ext: string) => `/work/${slug}-640.${ext} 640w, /work/${slug}-1280.${ext} 1280w`;
   const sizes = '(min-width: 64rem) 58vw, 100vw';
   return (
     <picture>
       <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
       <source type="image/webp" srcSet={set('webp')} sizes={sizes} />
-      <img
-        src={`/work/${project.slug}-1280.webp`}
-        alt={project.alt}
-        width={1280}
-        height={800}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : undefined}
-        decoding="async"
-      />
+      <img src={`/work/${slug}-1280.webp`} alt={alt} width={1280} height={800} loading="lazy" decoding="async" />
     </picture>
+  );
+}
+
+/** Stands in for a screenshot we may not publish: the entry itself, set as a title sheet. */
+function Card({ project }: { project: Project }) {
+  return (
+    <span className="work-card">
+      <span className="work-card__category label">{project.category}</span>
+      <span className="work-card__name">{project.name}</span>
+      <span className="work-card__foot">
+        <span className="work-card__stack">
+          {project.stack.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </span>
+        <span className="work-card__url">
+          {new URL(project.url).host}
+          <ArrowOut />
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -26,19 +39,25 @@ export function WorkList({ detailed = false, level = 3 }: { detailed?: boolean; 
   const Heading = level === 2 ? 'h2' : 'h3';
   return (
     <ul className="work-list">
-      {PROJECTS.map((project, index) => (
+      {PROJECTS.map((project) => (
         <li key={project.slug} className="work-item" id={detailed ? project.slug : undefined}>
           {/* A second, mouse-only path to the same URL; keyboard and screen readers use the text link. */}
-          <a className="work-item__media" href={project.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-            {/* On /work the first shot is the largest thing on the first screen. */}
-            <Shot project={project} eager={detailed && index === 0} />
+          <a
+            className={project.shot ? 'work-item__media' : 'work-item__media work-item__media--card'}
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            {project.shot ? <Shot slug={project.slug} alt={project.shot.alt} /> : <Card project={project} />}
           </a>
           <div className="work-item__text">
-            <p className="label muted">{project.category}</p>
+            <p className={project.shot ? 'label muted' : 'visually-hidden'}>{project.category}</p>
             <Heading className="t-title work-item__name">{project.name}</Heading>
             <p className="tag label">{project.status}</p>
             <p>{project.summary}</p>
-            <ul className="stack" aria-label={`${project.name} architecture`}>
+            <ul className={project.shot ? 'stack' : 'visually-hidden'} aria-label={`${project.name} architecture`}>
               {project.stack.map((item) => (
                 <li key={item}>{item}</li>
               ))}

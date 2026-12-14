@@ -1,7 +1,7 @@
 import { LAB_RUN, LIGHTHOUSE } from '@/lib/build';
 
 /*
- * The specimen: one placeholder page, drawn in layers that app/stage.css reveals from custom
+ * The specimen: one example page, drawn in layers that app/stage.css reveals from custom
  * properties. It is a picture to assistive technology (role="img"); the four step notes beside it
  * carry the same facts as text. No client work and no stock photography appears in it.
  */
@@ -87,8 +87,22 @@ function Page() {
       <span className="page__plate">
         <span className="wire wire--box wire--cross" />
         <span className="plate">
-          <span className="plate__mark">Yb</span>
-          <span className="plate__caption">Plate 01 · your photograph</span>
+          <span className="plate__art">
+            {/* Each guide is an empty inline box as tall as the metric it names, so it sits on it. */}
+            <span className="plate__glyph">
+              Aa
+              <i className="guide guide--cap">
+                <b>cap</b>
+              </i>
+              <i className="guide guide--x">
+                <b>x</b>
+              </i>
+              <i className="guide guide--base">
+                <b>base</b>
+              </i>
+            </span>
+          </span>
+          <span className="plate__caption">Plate 01 · Libre Caslon</span>
         </span>
       </span>
 
@@ -224,7 +238,7 @@ export function Specimen() {
     <div
       className="specimen"
       role="img"
-      aria-label="Specimen page for a placeholder business: ruled on a 12-column grid, typeset, checked by the studio gate, then published to Cloudflare’s edge at https://yourbusiness.com. The Zeke and Dad cursors show who is working."
+      aria-label="Specimen page for an example business: ruled on a 12-column grid, typeset, checked by the studio gate, then published to Cloudflare’s edge at https://yourbusiness.com. The Zeke and Dad cursors show who is working."
     >
       <div className="specimen__chrome">
         <span className="specimen__sheet">
@@ -276,7 +290,7 @@ export function Specimen() {
       </div>
 
       <div className="specimen__status">
-        <span>Specimen · placeholder</span>
+        <span>Specimen · example page</span>
         <span className="swap swap--end">
           <span>12 columns · 8px baseline</span>
           <span>Tokens · paper, ink, redline</span>

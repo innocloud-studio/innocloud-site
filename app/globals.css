@@ -494,11 +494,107 @@ main:focus {
   position: relative;
 }
 
-.work-item__media picture {
+.work-item__media picture,
+.work-card {
   display: block;
   width: 100%;
   height: 100%;
   transition: transform var(--dur-state) var(--ease-out);
+}
+
+/* A title sheet where a screenshot would be. It grows past 16:10 before it clips on a phone, which
+   needs the overflow left visible and the card stretched by the grid, not given a height. */
+.work-item__media--card {
+  display: grid;
+  overflow: visible;
+  color: var(--color-ink);
+  text-decoration: none;
+  container-type: inline-size;
+}
+
+.work-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: auto;
+  padding: var(--space-5);
+}
+
+/* The inset keyline of the specimen's plate. */
+.work-card::before {
+  position: absolute;
+  inset: var(--space-2);
+  border: var(--border-hairline);
+  content: '';
+}
+
+@container (max-width: 24rem) {
+  .work-card {
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .work-card__name::before {
+    margin-bottom: var(--space-2);
+  }
+}
+
+.work-card__category {
+  color: var(--color-ink-secondary);
+}
+
+.work-card__name {
+  max-width: 7em;
+  font-family: var(--font-serif);
+  font-size: 11cqi;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.work-card__name::before {
+  display: block;
+  width: var(--space-6);
+  margin-bottom: var(--space-3);
+  border-top: 2px solid var(--accent);
+  content: '';
+}
+
+.work-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-top: var(--border-strong);
+  padding-top: var(--space-3);
+}
+
+.work-card__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.work-card__stack > span {
+  border: var(--border-hairline);
+  padding: var(--space-1) var(--space-2);
+}
+
+.work-card__stack,
+.work-card__url {
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.work-card__url {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .work-item__media::after {
@@ -516,7 +612,8 @@ main:focus {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-item__media picture {
+  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-item__media picture,
+  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-card {
     transform: scale(1.018);
   }
 

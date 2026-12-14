@@ -274,3 +274,24 @@ test('unpinned on a short window, the whole sheet fits below the header', async 
   expect(sheet!.height).toBeLessThanOrEqual(657 - header!.height - 16);
   await context.close();
 });
+
+for (const width of [320, 375, 1280]) {
+  test(`the specimen plate is set in type and stays inside its frame at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#process');
+    const plate = page.locator('.plate');
+    await expect(plate.locator('.plate__glyph')).toContainText('Aa');
+    await expect(plate.locator('.plate__caption')).toContainText('Libre Caslon');
+    const fit = await plate.evaluate((el) => {
+      const frame = el.getBoundingClientRect();
+      const inside = (selector: string) => {
+        const box = el.querySelector(selector)!.getBoundingClientRect();
+        return box.top >= frame.top && box.bottom <= frame.bottom && box.left >= frame.left && box.right <= frame.right;
+      };
+      // Each guide sits on the metric it names, so they stack cap, x-height, baseline from the top.
+      const tops = ['cap', 'x', 'base'].map((name) => el.querySelector(`.guide--${name}`)!.getBoundingClientRect().top);
+      return { glyph: inside('.plate__glyph'), caption: inside('.plate__caption'), ordered: tops[0]! < tops[1]! && tops[1]! < tops[2]! };
+    });
+    expect(fit).toEqual({ glyph: true, caption: true, ordered: true });
+  });
+}

@@ -20,9 +20,11 @@ const WIDTHS = [640, 1280];
 /**
  * `prepare` runs in the page before the shot: scroll somewhere, close a popup, hide an element.
  * Keep identifiable people, above all children, out of frame.
+ *
+ * Dragon's Den is left out on purpose: its photo releases are unconfirmed and this repository is
+ * public. Its entry has `shot: null` in lib/work.ts and shows a typographic card instead.
  */
 const SITES = [
-  { slug: 'dragonsden', url: 'https://dragonsden.innocloud.net/' },
   { slug: 'totalproperty', url: 'https://totalproperty.innocloud.net/' },
   { slug: 'charlestoncoptic', url: 'https://charlestoncoptic.innocloud.net/' },
   // Show the booking section: it is all interface. The offset frames the form.

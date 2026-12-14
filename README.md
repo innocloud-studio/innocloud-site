@@ -41,7 +41,7 @@ The home page's "How we build" section is the one scroll scene. `app/stage.css` 
 
 The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure again before changing them, and after any change that could move them.
 
-Portfolio images are committed. To retake them, run `npm run capture:work`, then **look at every image** before committing it.
+Portfolio images are committed, and this repository is public. To retake them, run `npm run capture:work`, then **look at every image** before committing it. A project with `shot: null` in `lib/work.ts` (Dragon's Den, until its photo releases are confirmed) shows a typographic card and is not captured.
 
 ## Branch → preview → production
 

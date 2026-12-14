@@ -484,10 +484,6 @@
 }
 
 .plate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 9% 6%;
   background: var(--color-ink);
   color: var(--color-canvas);
   text-align: center;
@@ -501,14 +497,75 @@
   content: '';
 }
 
-.plate__mark {
-  margin: auto;
+/* Inside the keyline: the guides run to it and stop there. */
+.plate__art {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.plate__glyph {
+  padding-right: 0.3em;
   font-family: var(--font-serif);
-  font-size: 13cqi;
+  font-size: 14cqi;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.guide {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  vertical-align: baseline;
+  font-style: normal;
+}
+
+.guide--cap {
+  height: 1cap;
+}
+
+.guide--x {
+  height: 1ex;
+}
+
+.guide--base {
+  height: 0;
+}
+
+.guide::before {
+  position: absolute;
+  top: 0;
+  right: -100cqi;
+  left: -100cqi;
+  border-top: 1px solid var(--color-plate-keyline);
+  content: '';
+}
+
+.guide--base::before {
+  border-top-color: var(--accent);
+}
+
+.guide > b {
+  position: absolute;
+  bottom: 100%;
+  left: 0.06em;
+  padding-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: max(0.5rem, 1.1cqi);
+  font-weight: normal;
+  letter-spacing: 0.08em;
   line-height: 1;
 }
 
 .plate__caption {
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  left: 0;
   font-size: max(0.5625rem, 1.25cqi);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1335,15 +1392,26 @@
     inset: 61% 6% 21% 6%;
   }
 
-  .plate {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 0 8%;
+  .plate__art {
+    right: auto;
+    width: 32%;
   }
 
-  .plate__mark {
-    margin: 0;
+  .plate__glyph {
+    padding-right: 0;
     font-size: 10cqi;
+  }
+
+  .guide > b {
+    display: none;
+  }
+
+  .plate__caption {
+    top: 50%;
+    right: 6%;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%);
   }
 
   .page__ledger {

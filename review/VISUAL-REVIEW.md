@@ -71,7 +71,9 @@ Open every file. Verdict = `ok` or the flaw seen (spacing balance, type hierarch
 | Q11 | unpinned on a short window the sheet ran past the fold, hiding the status line and station labels | the size cap in `app/stage.css` now allows for the sheet's own chrome | 1366x657 reduced motion, 1280x580 |
 | Q12 | on phones the specimen button touched the photo plate and read as one black shape | text block set tighter and plate lowered under 40rem in `app/stage.css` | beats at 375 and 320 |
 | Q13 | 1366x768 laptops fell outside the pinned table | pin from 38rem of window height, not 42rem | 1366x657 and 1280x610, four beats each |
-| Q14 | `/work` largest element was a lazy-loaded screenshot | first shot loads eagerly (`components/WorkList.tsx`) | no visual change; test in `pages.spec.ts` |
+| Q14 | `/work` largest element was a lazy-loaded screenshot | first shot loads eagerly (`components/WorkList.tsx`); no longer needed after Q16 | no visual change |
+| Q15 | the specimen's plate and status bar still read as placeholders | plate set in Caslon on CSS cap, x and baseline rules (`app/stage.css`); wording says "example page" | beat 2 at 320, 375 and 1280, light and dark |
+| Q16 | a client photograph whose releases are unconfirmed sat in a public repository | screenshot removed; a typographic card in its slot (`components/WorkList.tsx`, `app/globals.css`) | `home` and `work` at 320, 375 and 1280, light and dark |
 
 The 42 captures were regenerated after Q14 with probes clean. The areas Q11 to Q13 change were re-read in separate captures.
 
@@ -89,7 +91,8 @@ Notes
 - The blank band under "How we build" in `home-1280-full` is the pinned scroll track (280vh). A full-page capture does not scroll, so the sheet cannot travel down it.
 - On phones both request paths share one box sized to the longer one, so switching never moves the page. The shorter path leaves space below it.
 - Beat 3 mid-frames show empty dials and dots for checks not yet reached. They fill with scroll.
-- The photo plate is a labelled placeholder on purpose. No client work or stock photograph stands in for a specimen.
+- The specimen's plate is set in type. No client work or stock photograph stands in for a specimen.
+- Dragon's Den shows a typographic card until its photo releases are confirmed. After Q15 and Q16 the 42 captures were regenerated with probes clean, and the home and work full pages were re-read at both widths.
 
 ## Pass 1 log (kept for history)
 
