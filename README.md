@@ -1,35 +1,87 @@
-# InnoCloud Golden Starter (`innocloud-starter`)
+# innocloud.com
 
-Template repository for **InnoCloud Studio** small-business websites hosted on **Cloudflare Workers Static Assets**, with automatic PR previews on `innocloud.net` (Account B) and human-approved production deploys to `innocloud.com` (Account A).
+The website of **InnoCloud** (Zeke & Dad's Web Studio, Pittsburgh), hosted on **Cloudflare Workers Static Assets**, with automatic PR previews on `innocloud.net` and human-approved production deploys to `innocloud.com`.
 
-## Quick Start (Local Dev)
+## Quick start
+
 ```bash
-# Run static HTML, security header, workflow & secret checks (<1s)
-npm run check
-
-# Preview the site locally on http://localhost:8787
-npm run dev
+npm install
+npm run dev        # builds a noindex preview and serves it on http://localhost:8787
 ```
 
-## Branch → Preview → Production Workflow
-1. Create a feature branch:
-   ```bash
-   git switch main && git pull
-   git switch -c feat/update-hero-copy
-   ```
-2. Edit files in `public/` and run `npm run check`.
-3. Open a Pull Request (`gh pr create --fill`).
-   - GitHub Actions runs `preview.yml`, injects `X-Robots-Tag: noindex, nofollow`, deploys a live preview to **Cloudflare Account B (`innocloud.net` sandbox)**, and comments the preview link on your PR.
-4. Review the preview on desktop and phone, then approve & merge the PR into `main`.
-   - GitHub Actions triggers `production.yml`, pauses at the **`production` Environment approval gate**, and deploys `innocloud-web` in **Cloudflare Account A (`innocloud.com`)** only after a human reviewer clicks **Approve**.
+| Command | What it does |
+|---|---|
+| `npm run check` | Repository invariants: required files, workflow gates, page metadata, secret scan. Needs no install. |
+| `npm run typecheck` | Route types, then `tsc` |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests: the contact API, the mailer, the post-build step, colour contrast |
+| `npm run test:e2e` | Browser tests against a local `wrangler dev` (first run: `npx playwright install chromium`) |
+| `npm run build:preview` / `build:production` | Write the site to `out/` without serving it |
 
-## Optional: Enabling the `/api/contact` Form Worker
-1. Uncomment `"main": "src/worker.ts"` and `"binding": "ASSETS"` in `wrangler.jsonc`.
-2. Add your Cloudflare Turnstile widget to `public/index.html`.
-3. Set Worker secrets in Cloudflare (never in `.env` or Git):
-   - `TURNSTILE_SECRET_KEY`
-   - `RESEND_API_KEY`
-   - `CONTACT_TO_EMAIL`
+## How it works
+
+- Pages are built with Next.js as a **static export**. `scripts/postbuild.mjs` then removes the framework's JavaScript, so the only script shipped is `public/form.js`. Do not add `'use client'` components: the build fails on them.
+- Cloudflare serves `out/` directly. The Worker (`src/worker.ts`) runs **only** for `/api/*`.
+- `wrangler.jsonc` has a `build.command`, so `wrangler deploy` builds the site itself. The GitHub workflows need no build step.
+- Only `--env production` builds an indexable site, with `sitemap.xml`, `llms.txt` and structured data. Everything else is `noindex` with `Disallow: /`.
+- Security headers for pages are in `public/_headers`. `_headers` does not apply to Worker responses, so `/api/*` sets its own in `worker/respond.ts`.
+
+| To change | Edit |
+|---|---|
+| Studio facts, navigation, form options | `lib/site.ts` |
+| Portfolio entries | `lib/work.ts` |
+| FAQ (page and `FAQPage` JSON-LD) | `lib/faq.ts` |
+| Page copy and layout | `app/`, `components/` |
+| Colours | `app/styles/brand.tokens.css` |
+
+Portfolio images are committed. To retake them, run `npm run capture:work`, then **look at every image** before committing it.
+
+## Branch → preview → production
+
+1. `git switch main && git pull && git switch -c feat/<change>`
+2. Edit, then run `npm run check && npm run typecheck && npm run lint && npm test`.
+3. Open a pull request (`gh pr create --fill`). `preview.yml` deploys a noindex preview to the `innocloud.net` sandbox account and comments the link. It skips the deploy, without failing, if the sandbox secrets are not set.
+4. Review on desktop and phone, then merge. `production.yml` waits at the **`production` environment approval gate** and deploys `innocloud-web` only after a reviewer approves.
+
+## Turn on email delivery (about 5 minutes)
+
+Until this is done, the contact form validates each inquiry, then says plainly that nothing was sent and offers a ready-made email to `zeke@innocloud.com`. No package needs installing.
+
+### Option A: Resend
+
+1. **A person, not an agent:** in Resend, add and verify a sending **subdomain** (for example `send.innocloud.com`). This adds DNS records. Leave the apex `MX`, `SPF`, `DKIM` and `DMARC` records alone: they carry the studio's live email.
+2. Create a sending-only API key, then:
+   ```bash
+   npx wrangler secret put RESEND_API_KEY --env production
+   npx wrangler secret put CONTACT_TO_EMAIL --env production      # where inquiries arrive
+   npx wrangler secret put CONTACT_FROM_EMAIL --env production    # e.g. InnoCloud <hello@send.innocloud.com>
+   ```
+   Without `CONTACT_FROM_EMAIL` the sender is `noreply@innocloud.com`, which works only if the apex domain is verified.
+3. Send a test from `/contact`. Failures are logged as an HTTP status (`npx wrangler tail --env production`).
+
+### Option B: webhook
+
+Set `CONTACT_WEBHOOK_URL` to an `https` endpoint. It receives a JSON `POST` with `name`, `email`, `business`, `projectType`, `message` and a readable `text`. It is used only when the Resend variables are unset.
+
+SMTP is not built in: it would need an SMTP client in the Worker. Use a mail provider's HTTP API, or a webhook that relays to SMTP. Delivery lives in one file, `worker/mailer.ts` (`sendInquiryEmail(payload, env)`), so changing provider touches nothing else.
+
+To try delivery locally, put the variables from `.env.example` in `.dev.vars` (gitignored). PR previews have no mail secrets, so they never send.
+
+## Turnstile (optional)
+
+Order matters: with the secret set and no widget on the page, every submission is rejected.
+
+1. Create a Turnstile widget for `innocloud.com` and `www.innocloud.com`.
+2. Put its **site key** (public) in `lib/site.ts` as the fallback value of `TURNSTILE_SITE_KEY`. The deploy workflows pass no build variables. Merge and deploy.
+3. Then run `npx wrangler secret put TURNSTILE_SECRET_KEY --env production` and send a test.
+
+## Abuse controls on `/api/contact`
+
+Same-origin check, hidden honeypot field, 16 KB body limit, field validation, and two rate limits (5 per 10 minutes per IP in the Worker's memory; 5 per minute per location through the `CONTACT_LIMITER` binding). Both limits are best-effort, not a global count.
+
+## Cost
+
+$0 a month at a studio site's traffic: static asset requests are free, and `/api/contact` fits in the Workers free tier.
 
 ## Analytics & SEO Basics (Default Free Stack)
 - **Cloudflare Web Analytics (`$0`, zero cookies):** Enable in the client's Cloudflare dashboard (**Analytics & Logs → Web Analytics**). `public/_headers` already allowlists `https://static.cloudflareinsights.com` (`script-src`) and `https://cloudflareinsights.com` (`connect-src`). If a Cloudflare Workers Static Assets custom domain does not auto-inject the beacon, add this single tag before `</head>` in `public/index.html`:
@@ -39,5 +91,6 @@ npm run dev
 - **Google Search Console (`$0`, zero JS/cookies):** Verify ownership via a single Cloudflare DNS `TXT` record to track real Google search queries, impressions, clicks, and indexing health.
 - **Google Analytics (GA4 — Opt-In Only):** Skip by default to avoid tracking cookies and consent banners; add only if a client runs Google Ads or explicitly requests it.
 
-## AI Agent Guardrails
-This repo includes `.claude/settings.json`, `CLAUDE.md`, and `GEMINI.md` so Claude Code and Gemini CLI stay strictly on feature branches and never touch `main`, `innocloud.com` DNS, or production deploy credentials.
+## AI agent guardrails
+
+This repo includes `.claude/settings.json`, `CLAUDE.md` and `GEMINI.md` so Claude Code and Gemini CLI stay on feature branches and never touch `main`, `innocloud.com` DNS or production deploy credentials. This repository is public: no secrets, and no internal documents.

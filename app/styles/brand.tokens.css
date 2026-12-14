@@ -1,0 +1,36 @@
+/*
+ * InnoCloud brand layer over the studio tokens (tokens.css is a verbatim copy; do not edit it).
+ * Colour literals live only here (AD-01): warm drafting paper, deep ink, one "redline" vermilion.
+ * Contrast is checked in test/unit/contrast.test.ts for both schemes.
+ */
+:root {
+  --color-canvas: #f3efe6;
+  --color-surface-1: #eae4d6;
+  --color-ink: #1a1815;
+  --color-ink-secondary: #55504a;
+  --color-hairline: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  --accent: #a93418;
+  --accent-ink: #fdf8f2;
+  --accent-hover: #8d2a12;
+  --color-danger: #9c2d16;
+  --color-success: var(--color-ink);
+
+  --weight-display: 400;
+  --font-serif: var(--font-caslon), ui-serif, serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-canvas: #161512;
+    --color-surface-1: #1f1d19;
+    --color-ink: #eee9df;
+    --color-ink-secondary: #b8b1a4;
+    --accent: #f08a6c;
+    --accent-ink: #1c0c06;
+    --accent-hover: #f5a48c;
+    --color-danger: #f59c85;
+  }
+}

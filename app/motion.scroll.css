@@ -1,0 +1,23 @@
+/*
+ * The one piece of motion: each work preview settles from 1.04 to 1.00 as it enters (AD-07).
+ * CSS only, transform only, so nothing shifts. Browsers without scroll timelines show it at rest.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .work-item__media img {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.04);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}

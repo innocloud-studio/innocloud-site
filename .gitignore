@@ -4,5 +4,15 @@ node_modules/
 .dev.vars.*
 .env
 .env.*
+# The template of variable names is committed; real values never are.
+!.env.example
 .DS_Store
 dist/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+gate.json
+review/screens/
