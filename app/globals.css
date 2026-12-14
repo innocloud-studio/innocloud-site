@@ -218,7 +218,7 @@ main:focus {
 }
 
 .button:active {
-  transform: scale(0.985);
+  transform: translate3d(0, 1px, 0) scale(0.98);
 }
 
 .button--primary {
@@ -255,11 +255,55 @@ main:focus {
 }
 
 .text-link {
+  position: relative;
   display: inline-flex;
   min-height: var(--tap-min);
   align-items: center;
   gap: var(--space-2);
   font-weight: var(--weight-ui);
+  text-decoration: none;
+}
+
+/* Standalone links: a faint hairline at rest, and a full one that draws across it. */
+.text-link::before,
+.text-link::after,
+.site-footer__link::before,
+.site-footer__link::after,
+.site-nav__link::after {
+  position: absolute;
+  right: 0;
+  bottom: calc(50% - 0.85em);
+  left: 0;
+  height: 1px;
+  content: '';
+  pointer-events: none;
+}
+
+.text-link::before,
+.site-footer__link::before {
+  background: color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.text-link::after,
+.site-footer__link::after,
+.site-nav__link::after {
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-ui-slow) var(--ease-out);
+}
+
+.text-link:is(:hover, :focus-visible)::after,
+.site-footer__link:is(:hover, :focus-visible)::after,
+.site-nav__link:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+/* In the phone menu each link is a full row, so a line under it would rule the sheet. */
+@media (max-width: 47.99rem) {
+  .site-nav__link::after {
+    content: none;
+  }
 }
 
 .text-link:hover {
@@ -351,6 +395,7 @@ main:focus {
 }
 
 .site-nav__link {
+  position: relative;
   display: flex;
   min-height: var(--tap-primary);
   min-width: var(--tap-min);
@@ -456,13 +501,21 @@ main:focus {
   border-left: 1px solid var(--color-hairline);
 }
 
+.titleblock__cell {
+  background: var(--color-card);
+}
+
 .titleblock__value {
   display: block;
-  margin-block: var(--space-2) var(--space-1);
+  margin-bottom: var(--space-2);
   font-family: var(--font-serif);
   font-size: var(--step-2);
   line-height: 1.15;
   text-wrap: balance;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .titleblock__note {
@@ -484,152 +537,17 @@ main:focus {
   gap: var(--space-5) var(--grid-gutter);
 }
 
-.work-item__media {
-  display: block;
-  align-self: start;
-  overflow: hidden;
-  border: 1px solid var(--color-hairline);
-  aspect-ratio: 16 / 10;
-  background: var(--color-surface-1);
+.work-item__kicker {
+  margin-bottom: var(--space-2);
+  color: var(--accent);
 }
 
-.work-item__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The plate zooms inside its fixed frame; the image itself keeps the scroll settle. */
-.work-item__media {
-  position: relative;
-}
-
-.work-item__media picture,
-.work-card {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: transform var(--dur-state) var(--ease-out);
-}
-
-/* A title sheet where a screenshot would be. It grows past 16:10 before it clips on a phone, which
-   needs the overflow left visible and the card stretched by the grid, not given a height. */
-.work-item__media--card {
-  display: grid;
-  overflow: visible;
-  color: var(--color-ink);
-  text-decoration: none;
-  container-type: inline-size;
-}
-
-.work-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-3);
-  height: auto;
-  padding: var(--space-5);
-}
-
-/* The inset keyline of the specimen's plate. */
-.work-card::before {
-  position: absolute;
-  inset: var(--space-2);
-  border: var(--border-hairline);
-  content: '';
-}
-
-@container (max-width: 24rem) {
-  .work-card {
-    gap: var(--space-2);
-    padding: var(--space-4);
-  }
-
-  .work-card__name::before {
-    margin-bottom: var(--space-2);
-  }
-}
-
-.work-card__category {
-  color: var(--color-ink-secondary);
-}
-
-.work-card__name {
-  max-width: 7em;
-  font-family: var(--font-serif);
-  font-size: 11cqi;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.04;
-  text-wrap: balance;
-}
-
-.work-card__name::before {
-  display: block;
-  width: var(--space-6);
+.work-item__name {
   margin-bottom: var(--space-3);
-  border-top: 2px solid var(--accent);
-  content: '';
 }
 
-.work-card__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-  border-top: var(--border-strong);
-  padding-top: var(--space-3);
-}
-
-.work-card__stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.work-card__stack > span {
-  border: var(--border-hairline);
-  padding: var(--space-1) var(--space-2);
-}
-
-.work-card__stack,
-.work-card__url {
-  color: var(--color-ink-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  line-height: 1.4;
-}
-
-.work-card__url {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.work-item__media::after {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--color-ink);
-  content: '';
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-ui-slow) var(--ease-out);
-}
-
-.work-item:has(.work-item__link:focus-visible) .work-item__media::after {
-  opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-item__media picture,
-  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-card {
-    transform: scale(1.018);
-  }
-
-  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-item__media::after {
-    opacity: 1;
-  }
+.work-item__link {
+  margin-top: var(--space-2);
 }
 
 .stack {
@@ -641,7 +559,9 @@ main:focus {
 
 .stack li {
   border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-1);
   padding: var(--space-1) var(--space-2);
+  background: var(--color-card);
   color: var(--color-ink-secondary);
   font-family: var(--font-mono);
   font-size: var(--step--1);
@@ -656,22 +576,243 @@ main:focus {
   font-variant-numeric: tabular-nums;
 }
 
-.work-item__name {
-  margin-bottom: var(--space-3);
+/* ---------- browser frame ---------- */
+
+/* A plain window: one hairline, a slim bar and a quiet lift off the paper. */
+.frame {
+  min-width: 0;
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-2);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
 }
 
-.work-item__text > .label {
-  margin-bottom: var(--space-2);
+.work-item:has(.work-item__link:focus-visible) .frame {
+  border-color: var(--color-ink);
 }
 
-.tag {
-  display: inline-block;
-  border: 1px solid var(--color-hairline-strong);
-  padding: var(--space-1) var(--space-3);
+.frame__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: var(--space-7);
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-hairline);
+  padding-inline: var(--space-4);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.2;
+  text-decoration: none;
 }
 
-.work-item__link {
-  margin-top: var(--space-2);
+.frame__dots {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.frame__dots i {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-frame-dot);
+}
+
+.frame__domain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame__bar .icon {
+  justify-self: end;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+/* The window the capture moves behind. It never scrolls, so the page keeps the wheel and the touch. */
+.frame__viewport {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  container-type: size;
+}
+
+.frame__link {
+  display: block;
+  height: 100%;
+}
+
+/* The travel is the picture's height less the window's, whatever each capture measures. */
+.frame__pan {
+  display: block;
+  transition: transform var(--dur-scene) var(--ease-out);
+}
+
+.frame__pan img {
+  width: 100%;
+}
+
+.frame__rail {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-2);
+  bottom: var(--space-3);
+  width: 3px;
+  background: var(--color-rail);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * The rail and its fill carry transitions only while panning. With one at rest, a first style pass
+ * that beats the stylesheet would animate them away from visible on load.
+ */
+.frame__progress {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+/* A 44px target around a smaller pill. Held back until studio.js can answer it. */
+.frame__toggle {
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  display: inline-flex;
+  visibility: hidden;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  align-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: opacity var(--dur-ui-slow) var(--ease-out);
+}
+
+.frame__toggle[data-ready] {
+  visibility: visible;
+}
+
+.frame__toggle:focus-visible {
+  outline: none;
+}
+
+.frame__toggle:focus-visible .frame__pill {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.frame__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.frame__toggle:active .frame__pill {
+  transform: scale(0.97);
+}
+
+.frame__label--hover,
+.frame__label--close {
+  display: none;
+}
+
+.frame[data-panning] .frame__toggle .frame__label:not(.frame__label--close) {
+  display: none;
+}
+
+.frame[data-panning] .frame__toggle .frame__label--close {
+  display: inline;
+}
+
+@media (scripting: none) {
+  .frame__toggle {
+    display: none;
+  }
+}
+
+/* A mouse rests on the window itself; the pill is then only a hint, and lets the click through. */
+@media (hover: hover) and (pointer: fine) {
+  .frame__toggle {
+    pointer-events: none;
+  }
+
+  .frame__toggle:not(:focus-visible) .frame__label--open {
+    display: none;
+  }
+
+  .frame__toggle:not(:focus-visible) .frame__label--hover {
+    display: inline;
+  }
+
+  .frame__bar:hover .icon {
+    transform: translate3d(2px, -2px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame[data-panning] .frame__pan {
+    transform: translate3d(0, calc(100cqh - 100%), 0);
+    transition: transform var(--dur-pan) var(--ease-exit);
+  }
+
+  .frame[data-panning] .frame__progress {
+    transform: scaleY(1);
+    transition: transform var(--dur-pan) var(--ease-exit);
+  }
+
+  .frame[data-panning] .frame__rail {
+    opacity: 1;
+    transition: opacity var(--dur-ui-slow) var(--ease-out);
+  }
+}
+
+/* The delay is the hover intent: a pointer passing over moves nothing. Leaving returns at once. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .frame__viewport:hover .frame__pan {
+    transform: translate3d(0, calc(100cqh - 100%), 0);
+    transition: transform var(--dur-pan) var(--ease-exit) var(--delay-intent);
+  }
+
+  .frame__viewport:hover .frame__progress {
+    transform: scaleY(1);
+    transition: transform var(--dur-pan) var(--ease-exit) var(--delay-intent);
+  }
+
+  .frame__viewport:hover .frame__rail {
+    opacity: 1;
+    transition: opacity var(--dur-ui-slow) var(--ease-out) var(--delay-intent);
+  }
+
+  .frame__viewport:hover .frame__toggle:not(:focus-visible) {
+    opacity: 0;
+    transition: opacity var(--dur-ui-slow) var(--ease-out) var(--delay-intent);
+  }
+}
+
+/* Reduced motion keeps the top of the page, still. */
+@media (prefers-reduced-motion: reduce) {
+  .frame__toggle,
+  .frame__rail {
+    display: none;
+  }
 }
 
 /* ---------- ledgers, models, comparison ---------- */
@@ -713,9 +854,14 @@ main:focus {
 .compare th,
 .compare td {
   border-top: 1px solid var(--color-hairline);
-  padding: var(--space-5) var(--space-5) var(--space-5) 0;
+  padding: var(--space-4) var(--space-5) var(--space-4) 0;
   text-align: left;
   vertical-align: top;
+}
+
+.compare .compare__ours {
+  padding-left: var(--space-5);
+  background: var(--color-card);
 }
 
 .compare thead th {
@@ -727,6 +873,10 @@ main:focus {
   font-weight: var(--weight-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.compare thead th.compare__ours {
+  border-bottom-color: var(--accent);
 }
 
 .compare tbody th {
@@ -780,6 +930,11 @@ main:focus {
     margin-top: var(--space-3);
   }
 
+  .compare td.compare__ours {
+    border-left: 2px solid var(--accent);
+    padding: var(--space-3) var(--space-4);
+  }
+
   .compare td::before {
     display: block;
     content: attr(data-label);
@@ -788,6 +943,87 @@ main:focus {
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+}
+
+.section-sub {
+  margin: var(--space-8) 0 var(--space-5);
+}
+
+/* ---------- section numbers ---------- */
+
+.index {
+  margin-bottom: var(--space-3);
+}
+
+.index__n {
+  color: var(--accent);
+}
+
+.section-head .index {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+/* ---------- the closing band ---------- */
+
+/* Deep ink with warm paper. The roles are re-declared here, so everything inside follows. */
+.section--ink {
+  --color-canvas: var(--band-canvas);
+  --color-ink: var(--band-ink);
+  --color-ink-secondary: var(--band-ink-secondary);
+  --color-hairline: color-mix(in srgb, var(--band-ink) 18%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--band-ink) 56%, transparent);
+  --accent: var(--band-accent);
+  --accent-ink: var(--band-accent-ink);
+  --accent-hover: var(--band-accent-hover);
+
+  border-top-color: var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Brick red is under 3:1 on this ink, too faint for a focus ring. */
+.section--ink :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* Nor is it readable as text: links here stay paper on hover, and the hairline still draws. */
+.section--ink .text-link:hover {
+  color: var(--color-ink);
+}
+
+.start__title {
+  margin-bottom: var(--space-4);
+}
+
+.start li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-5);
+  border-top: 1px solid var(--color-hairline);
+  padding-block: var(--space-4);
+}
+
+.start li:last-child {
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.start__n {
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.9;
+}
+
+.start__name {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+
+.start p:last-child {
+  margin: 0;
 }
 
 /* ---------- process, FAQ, principles ---------- */
@@ -998,15 +1234,27 @@ main:focus {
 }
 
 .site-footer__link {
+  position: relative;
   display: inline-flex;
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   align-items: center;
+  text-decoration: none;
 }
 
 .site-footer__list--nav .site-footer__link {
   justify-content: center;
   padding-inline: var(--space-2);
+}
+
+/* A row of five underlines reads as noise, so these draw on hover only, the width of the word. */
+.site-footer__list--nav .site-footer__link::before {
+  content: none;
+}
+
+.site-footer__list--nav .site-footer__link::after {
+  right: var(--space-2);
+  left: var(--space-2);
 }
 
 .site-footer__legal {
@@ -1081,7 +1329,7 @@ main:focus {
   }
 
   .hero .titleblock {
-    grid-column: 9 / -1;
+    grid-column: 8 / -1;
   }
 
   .section-head {
@@ -1100,7 +1348,7 @@ main:focus {
     align-items: end;
   }
 
-  .work-item__media {
+  .work-item .frame {
     grid-row: 1;
     grid-column: 1 / span 8;
   }
@@ -1110,7 +1358,7 @@ main:focus {
     grid-column: 9 / -1;
   }
 
-  .work-item:nth-child(even) .work-item__media {
+  .work-item:nth-child(even) .frame {
     grid-column: 5 / -1;
   }
 
@@ -1134,7 +1382,7 @@ main:focus {
   }
 
   .hero .hero__copy {
-    grid-column: 1 / span 8;
+    grid-column: 1 / span 7;
   }
 
   .hero__line {

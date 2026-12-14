@@ -1,8 +1,7 @@
 /*
- * Scroll-driven motion that needs no script: each work preview settles from 1.04 to 1.00 as it
- * enters (AD-07), the header hairline tracks reading progress, and each section draws a short ink
- * tick on its top rule. Transform only, so nothing shifts. Browsers without scroll timelines show
- * the previews and ticks at rest; studio.js covers the header hairline for them.
+ * Scroll-driven motion that needs no script: the header hairline tracks reading progress, and each
+ * section draws a short ink tick on its top rule. Transform only, so nothing shifts. Browsers
+ * without scroll timelines show the ticks at rest; studio.js covers the header hairline for them.
  */
 .section:not(.section--flush) {
   position: relative;
@@ -20,13 +19,6 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Not the eager first screenshot on /work: it can be the largest paint, which never animates. */
-    .work-item__media img:not([loading='eager']) {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
-
     .section:not(.section--flush)::before {
       animation: draw linear both;
       animation-timeline: view();
@@ -51,15 +43,5 @@
 
   to {
     transform: scaleX(1);
-  }
-}
-
-@keyframes settle {
-  from {
-    transform: scale(1.04);
-  }
-
-  to {
-    transform: scale(1);
   }
 }

@@ -80,6 +80,12 @@ describe('brand color contrast', () => {
       ['accent-ink', 'accent'],
       ['accent-ink', 'accent-hover'],
       ['color-danger', 'color-canvas'],
+      ['color-ink', 'color-card'],
+      ['color-ink-secondary', 'color-card'],
+      ['band-ink', 'band-canvas'],
+      ['band-ink-secondary', 'band-canvas'],
+      ['band-accent-ink', 'band-accent'],
+      ['band-accent-ink', 'band-accent-hover'],
     ] as const;
     for (const [fg, bg] of pairs) expect(ratio(t[fg]!, t[bg]!), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });

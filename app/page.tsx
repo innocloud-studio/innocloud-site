@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { Comparison } from '@/components/Comparison';
 import { DraftingTable } from '@/components/DraftingTable';
 import { Engagements } from '@/components/Engagements';
 import { Faq } from '@/components/Faq';
 import { InquiryCta } from '@/components/InquiryCta';
 import { JsonLd } from '@/components/JsonLd';
 import { RequestPaths } from '@/components/RequestPaths';
+import { SectionIndex } from '@/components/SectionIndex';
 import { ArrowRight } from '@/components/Arrow';
 import { WorkList } from '@/components/WorkList';
 import { FAQ } from '@/lib/faq';
@@ -18,13 +20,27 @@ const FAQ_PAGE = {
   mainEntity: FAQ.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
 };
 
-/** The drawing-sheet title block: the proof strip, read the way a plan is read. */
+/** The drawing-sheet title block: what an owner gets, each with the fact behind it. */
 const PROOF = [
-  { label: 'Lighthouse', value: '100/100', note: 'This site, all four scores' },
-  { label: 'Delivery', value: 'Cloudflare Global Edge', note: 'Pre-built pages over HTTPS' },
-  { label: 'Domains', value: 'Client-Owned Domains', note: 'Registered in your name' },
-  { label: 'Studio', value: `${SITE.city}, ${SITE.region}`, note: 'Father and son' },
-] as const;
+  { claim: 'Built for Speed', proof: '100/100 Lighthouse scores' },
+  { claim: 'Zero Plugin Bloat', proof: 'Cloudflare Global Edge · No plugins' },
+  {
+    claim: (
+      <>
+        100% <span className="nowrap">Client-Owned</span>
+      </>
+    ),
+    proof: 'Your domain, your code, zero lock-in',
+  },
+  {
+    claim: 'Direct Local Partners',
+    proof: (
+      <>
+        {SITE.city}, {SITE.region} · <span className="nowrap">Father &amp; son</span>
+      </>
+    ),
+  },
+];
 
 export default function HomePage() {
   return (
@@ -32,12 +48,12 @@ export default function HomePage() {
       <section className="hero" aria-labelledby="hero-heading">
         <div className="wrap split hero__grid">
           <div className="split__lead hero__copy">
-            <p className="label muted">Design and edge engineering</p>
+            <p className="label muted">Web design and engineering · {SITE.city}</p>
             <h1 id="hero-heading" className="t-display-xl">
-              <span className="hero__line">Websites built by hand,</span> <span className="hero__line">made to last.</span>
+              <span className="hero__line">Custom websites</span> <span className="hero__line">engineered to last.</span>
             </h1>
             <p className="lead">
-              InnoCloud is a father-and-son studio. We design and engineer fast, lean websites with no plugins to patch, on a domain
+              We are a father-and-son studio. Your site loads fast on a phone, has no plugins to patch, and runs on a domain and code
               you own.
             </p>
             <div className="actions">
@@ -49,34 +65,34 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <dl className="titleblock split__body" aria-label="Engineering facts">
-            {PROOF.map((item) => (
-              <div className="titleblock__cell" key={item.label}>
-                <dt className="label muted">{item.label}</dt>
-                <dd>
-                  <span className="titleblock__value">{item.value}</span>
-                  <span className="titleblock__note muted">{item.note}</span>
-                </dd>
+          <dl className="titleblock split__body" aria-label="What you get">
+            {PROOF.map((item, index) => (
+              <div className="titleblock__cell" key={index}>
+                <dt className="titleblock__value">{item.claim}</dt>
+                <dd className="titleblock__note muted">{item.proof}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <section id="work" className="section" aria-labelledby="work-heading">
+      <section id="work" className="section section--tint" aria-labelledby="work-heading">
         <div className="wrap">
           <div className="section-head">
+            <SectionIndex n={1}>Selected work</SectionIndex>
             <h2 id="work-heading" className="t-display">
-              Selected work
+              Four builds you can open.
             </h2>
             <p className="muted">
-              Five builds you can open and click through. Each preview runs on our staging domain, innocloud.net, and is kept out of
-              search engines. <a href="/work">How each one is built</a>.
+              Each preview runs on our staging domain, innocloud.net, and is kept out of search engines.{' '}
+              <a href="/work">How each one is built</a>.
             </p>
           </div>
           <WorkList />
         </div>
       </section>
+
+      <DraftingTable />
 
       <section className="section" aria-labelledby="models-heading">
         <div className="wrap">
@@ -92,22 +108,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="compare-heading">
+      <section className="section section--tint" aria-labelledby="compare-heading">
         <div className="wrap">
           <div className="section-head">
+            <SectionIndex n={3}>Why InnoCloud</SectionIndex>
             <h2 id="compare-heading" className="t-display">
-              Why hand-engineered
+              Built for you, not assembled.
             </h2>
-            <p className="muted">
-              What changes when the site is built for you instead of assembled from a theme and plugins.{' '}
-              <a href="/services#compare">Side by side</a>.
-            </p>
+            <p className="muted">What changes when a site is engineered for your business instead of put together from a theme and plugins.</p>
           </div>
+          <Comparison />
+          <h3 className="t-title section-sub">What happens on each visit</h3>
           <RequestPaths />
         </div>
       </section>
-
-      <DraftingTable />
 
       <section id="faq" className="section" aria-labelledby="faq-heading">
         <div className="wrap split">
@@ -122,9 +136,12 @@ export default function HomePage() {
 
       <section className="section" aria-labelledby="about-heading">
         <div className="wrap split">
-          <h2 id="about-heading" className="t-display split__lead">
-            Zeke &amp; Andrew
-          </h2>
+          <div className="split__lead">
+            <SectionIndex n={4}>Studio</SectionIndex>
+            <h2 id="about-heading" className="t-display">
+              Zeke &amp; Andrew
+            </h2>
+          </div>
           <div className="split__body">
             <p className="lead">
               You work directly with the people who design and engineer your site. No agency hand-offs and no bloated retainer.

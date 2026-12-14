@@ -1,11 +1,37 @@
 # Visual review (AD-08)
 
-Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.0.1:8787.
+Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.0.1:8795.
 
 ## Probe flags
 - none
 
 The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
+
+## Pass 4 (2026-12-14): four builds, browser frames, new hero, comparison ledger, ink band
+
+42 captures regenerated against `wrangler dev` (production build, port 8795), probes clean, read as contact sheets. Also read: hero, work, ledger and closing band in dark mode at 1280 and 375; the preview at rest, mid-pan and after a tap, in Chromium and in WebKit (iPhone 13 and desktop Safari profiles).
+
+| # | Flaw (route, viewport, part) | Fix (file, token or value) | Checked in |
+|---|---|---|---|
+| Q26 | closing band rendered on the light page with unreadable text | its `.band` class was already the specimen's (`app/stage.css`), which positions it absolutely; renamed `.section--ink` | every route with the band, light and dark; `showcase.spec.ts` |
+| Q27 | hero proof claims crowded, breaking "Client-/Owned" | proof grid `grid-column: 8 / -1`, hero copy `1 / span 7`, compound words held by `.nowrap` | `home-1280-fold`, `home-375-fold` |
+| Q28 | preview rail could flash and drain on load | rail and fill carry transitions only while panning (`app/globals.css`) | `showcase.spec.ts` |
+| Q29 | five resting underlines in the footer menu read as noise | footer menu links draw on hover only | footer captures at 375 and 1280 |
+| Q30 | studio column of the ledger barely separated from the linen band in dark mode | dark `--color-card` `#22201c` → `#282520` | ledger, dark, 1280 and 375 |
+| Q31 | the band's email link turned brick red on hover, about 2.5:1 on the ink | links in the band stay paper on hover (`app/globals.css`) | `showcase.spec.ts`, light and dark |
+
+| Route | Viewport | Files | Verdict |
+|---|---|---|---|
+| `/` | 1280 | `screens/home-1280-{fold,full,footer,scene1-entry,scene1-mid}.png` | ok after Q26, Q27, Q29 |
+| `/` | 375 | `screens/home-375-{fold,full,footer,scene1-entry,scene1-mid}.png` | ok after Q26, Q27, Q29 |
+| `/work` | 1280, 375 | `screens/work-{1280,375}-{fold,full,footer}.png` | ok after Q26, Q29; nobody pictured in the previews but Mariam Kaldas, in their own portrait |
+| `/services`, `/about` | 1280, 375 | `screens/{services,about}-*.png` | ok after Q26, Q29 |
+| `/contact`, `/privacy` | 1280, 375 | `screens/{contact,privacy}-*.png` | ok after Q29 |
+
+Notes on this pass
+- AD-01 (one tonal shift): this pass has two, linen bands and one ink band. Asked for by the studio for tonal rhythm; still one accent, and no new hue.
+- The capture script emulates no touch, so its 375 frames show the mouse label "Hover to scroll". Under phone emulation the pill reads "Preview full page" (`showcase.spec.ts`).
+- The QA gate fails one check, `console.errors`: the analytics beacon's request is refused on a `127.0.0.1` origin.
 
 ## Pass 3 (2026-12-14): favicon, work order, cursors, header button
 

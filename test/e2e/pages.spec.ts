@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { BEACON_SRC, expect, test, type Page } from './fixtures';
 
 const ROUTES = [
-  ['/', 'Websites built by hand, made to last.'],
+  ['/', 'Custom websites engineered to last.'],
   ['/work', 'open to inspect'],
   ['/services', 'looked after'],
   ['/about', 'A father, a son'],
@@ -96,25 +96,6 @@ for (const [width, height] of [
   });
 }
 
-test('lists all five live previews with safe new-tab links and sized images', async ({ page }) => {
-  await page.goto('/work', { waitUntil: 'networkidle' });
-  const links = page.locator('.work-item__link');
-  await expect(links).toHaveCount(5);
-  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(
-    ['totalproperty', 'charlestoncoptic', 'boazfishing', 'mariam', 'dragonsden'].map((s) => `https://${s}.innocloud.net`),
-  );
-  for (const link of await links.all()) {
-    await expect(link).toHaveAttribute('target', '_blank');
-    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  }
-  for (const image of await page.locator('.work-item img').all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveAttribute('width', '1280');
-    await expect(image).toHaveAttribute('height', '800');
-    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-  }
-});
-
 test('loads Cloudflare Web Analytics with the site token, as the content security policy allows', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const beacon = page.locator(`script[src="${BEACON_SRC}"]`);
@@ -170,24 +151,6 @@ test('the production build is indexable and publishes its metadata', async ({ pa
   expect((await request.get(new URL(card!).pathname)).headers()['content-type']).toBe('image/png');
 });
 
-test('fetches the first screenshot on /work at once, and the rest as they are reached', async ({ page }) => {
-  await page.goto('/work');
-  const shots = page.locator('.work-item__media img');
-  await expect(shots).toHaveCount(4);
-  await expect(shots.first()).toHaveAttribute('loading', 'eager');
-  await expect(shots.first()).toHaveAttribute('fetchpriority', 'high');
-  // It can be the largest paint, so it does not take part in the scroll settle.
-  expect(await shots.first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
-  for (const shot of (await shots.all()).slice(1)) await expect(shot).toHaveAttribute('loading', 'lazy');
-});
-
-test('every screenshot on the home page waits until it is reached', async ({ page }) => {
-  await page.goto('/');
-  const shots = page.locator('.work-item__media img');
-  await expect(shots).toHaveCount(4);
-  for (const shot of await shots.all()) await expect(shot).toHaveAttribute('loading', 'lazy');
-});
-
 test('the header action is a solid ink button, and the tab icons are served', async ({ page, request }) => {
   await page.goto('/');
   const button = page.locator('.site-nav__cta');
@@ -200,44 +163,6 @@ test('the header action is a solid ink button, and the tab icons are served', as
   expect(icons.map((href) => href.split('?')[0]).sort()).toEqual(['/apple-icon.png', '/favicon.ico', '/icon.svg']);
   for (const href of icons) expect((await request.get(href)).status(), href).toBe(200);
 });
-
-for (const route of ['/', '/work']) {
-  test(`Dragon's Den is a typographic card with no photograph on ${route}`, async ({ page }) => {
-    const requested: string[] = [];
-    page.on('request', (request) => requested.push(request.url()));
-    await page.goto(route, { waitUntil: 'networkidle' });
-    // Last, so that real screenshots are what a visitor sees first.
-    const item = page.locator('.work-item').last();
-    await expect(item.locator('img, picture')).toHaveCount(0);
-    const card = item.locator('.work-card');
-    for (const text of ['Nonprofit ropes course & youth programs', 'Dragon\'s Den Pittsburgh', 'Edge Static', 'Self-hosted assets', 'dragonsden.innocloud.net']) {
-      await expect(card).toContainText(text);
-    }
-    // The card is a picture of the entry; the real title and link stay in the text beside it.
-    await expect(item.locator('.work-item__media')).toHaveAttribute('aria-hidden', 'true');
-    await expect(item.locator('.work-item__media')).toHaveAttribute('href', 'https://dragonsden.innocloud.net');
-    await expect(item.getByRole('heading', { name: 'Dragon\'s Den Pittsburgh' })).toBeVisible();
-    await expect(item.getByRole('link', { name: /Visit live preview/ })).toBeVisible();
-    expect(requested.filter((url) => url.includes('/work/dragonsden'))).toEqual([]);
-  });
-}
-
-for (const width of [320, 375, 1280]) {
-  test(`the typographic card fits its frame at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/work', { waitUntil: 'networkidle' });
-    const overflow = await page.locator('.work-card').evaluate((card) => {
-      const frame = card.closest('.work-item__media')!.getBoundingClientRect();
-      return Math.max(
-        ...[...card.querySelectorAll('*')].map((el) => {
-          const box = el.getBoundingClientRect();
-          return Math.max(box.bottom - frame.bottom, box.right - frame.right, frame.top - box.top, frame.left - box.left);
-        }),
-      );
-    });
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-}
 
 test('every page footer and the about page use the studio name', async ({ page }) => {
   for (const [route] of ROUTES) {

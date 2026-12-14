@@ -1,6 +1,6 @@
-// Studio choreography: the drafting table, the request-path tabs and the copy button.
+// Studio choreography: the drafting table, the request-path tabs, the copy button and the preview pill.
 // Progressive enhancement only. Without it the page shows the finished specimen, every step, both
-// request paths and no copy buttons. Loaded as a module, so it never blocks first paint.
+// request paths, no copy buttons and no pill (a mouse can still rest on a preview to scroll it). Loaded as a module, so it never blocks first paint.
 // The stylesheet decides whether the table pins; this file only reads that decision.
 
 /** Scroll progress at which each of the four beats is fully drawn. app/stage.css repeats these frames. */
@@ -256,6 +256,17 @@ function initCopy(buttons) {
   }
 }
 
+/**
+ * Touch and keyboard reach a full-page preview through its pill. This only flips an attribute;
+ * app/globals.css does the moving, and hides the pill for visitors who prefer reduced motion.
+ */
+function initPreviews(buttons) {
+  for (const button of buttons) {
+    button.setAttribute('data-ready', '');
+    button.addEventListener('click', () => button.closest('.frame').toggleAttribute('data-panning'));
+  }
+}
+
 /** The header hairline is a CSS scroll timeline. This covers browsers that do not have one. */
 function initProgress(bar) {
   if (CSS.supports('animation-timeline: scroll()')) return;
@@ -277,6 +288,7 @@ if (typeof document !== 'undefined') {
   if (track) requestAnimationFrame(() => setTimeout(initStage, 0, track));
   document.querySelectorAll('[data-paths]').forEach(initPaths);
   initCopy(document.querySelectorAll('[data-copy]'));
+  initPreviews(document.querySelectorAll('[data-preview-toggle]'));
   const bar = document.querySelector('.site-header__progress');
   if (bar) initProgress(bar);
 }

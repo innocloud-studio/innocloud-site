@@ -1,85 +1,90 @@
 /**
- * Selected work. Every claim here was checked against the project's own README or its live
- * staging page on 2026-12-13. All five are previews on innocloud.net, so say "preview", not
- * "launched", until a site is live on the client's own domain.
+ * Selected work, in the order it is shown. Every claim here was checked against the project's own
+ * README, and its hosting against the live preview's response headers, on 2026-12-14. All four are
+ * previews on innocloud.net, so say "preview", not "launched", until a site is live on the client's
+ * own domain.
  */
 export interface Project {
   slug: string;
   name: string;
-  category: string;
-  status: 'Redesign preview' | 'Staging preview';
+  /** The industry, set above the name. */
+  kicker: string;
   url: string;
+  /** Two sentences: what was built, and what the owner can do with it. */
   summary: string;
   details: readonly string[];
-  /** Short architecture badges. Each must be backed by the summary or details. */
-  stack: readonly string[];
+  /** Two or three capability badges. Each must be backed by the summary, the details or the hosting. */
+  chips: readonly string[];
   /**
-   * The committed screenshot in public/work, or null to show a typographic card in its place. This
-   * repository is public, so a screenshot goes in only once everyone pictured in it has agreed.
+   * The committed window in public/work, 1280 wide at the height given. This repository is public, so
+   * a capture goes in only when nobody pictured in it needs to be asked.
    */
-  shot: { alt: string } | null;
+  shot: { alt: string; height: number };
 }
+
+/** The widths captured for every preview. scripts/capture-work.mjs writes the same two. */
+export const SHOT_WIDTHS = [720, 1280] as const;
 
 export const PROJECTS: readonly Project[] = [
   {
     slug: 'totalproperty',
     name: 'Total Property Management',
-    category: 'Commercial & residential property management',
-    status: 'Staging preview',
+    kicker: 'Property management',
     url: 'https://totalproperty.innocloud.net',
     summary:
-      'A static site for a Purcellville, Virginia firm, with a Worker that takes inquiries and a password-protected editor for wording, services, properties and contact details.',
-    details: ['Edge-hosted static pages', 'Lead forms handled by a Worker', 'Built-in site editor'],
-    stack: ['Edge Static', 'Lead Worker', 'Site editor'],
-    shot: { alt: 'Total Property Management preview home page: a large serif company name on navy beside a photograph of an office.' },
-  },
-  {
-    slug: 'charlestoncoptic',
-    name: 'St. Mary & St. George Coptic Orthodox Church',
-    category: 'Parish website & parish admin',
-    status: 'Staging preview',
-    url: 'https://charlestoncoptic.innocloud.net',
-    summary:
-      'A Charleston parish site rebuilt from Wix: visit and giving pages, a photo gallery, a contact form, and a private manager for the homepage announcement.',
-    details: ['52-photo gallery in three albums', 'Announcement with expiry time and live preview', 'Contact form with email delivery'],
-    stack: ['Parish Admin', 'Contact email'],
-    shot: { alt: 'Charleston parish preview home page: the church name in burgundy beside an arched photograph of the church building.' },
+      'A clear front door for a Purcellville, Virginia property firm, with its own pages for owners, tenants, commercial clients and lenders. Staff update the wording, services, properties and contact details themselves in a password-protected editor.',
+    details: ['Edge-hosted static pages', 'Inquiry forms handled by a Worker', 'Password-protected site editor'],
+    chips: ['Owner & Tenant Pages', 'Built-in /admin Editor', 'Cloudflare Edge'],
+    shot: {
+      alt: 'Total Property Management preview home page: the company name on navy beside an office photograph, then the property types it manages.',
+      height: 2120,
+    },
   },
   {
     slug: 'boazfishing',
     name: 'Boaz Fishing Co.',
-    category: "Kids' fishing lessons & online booking",
-    status: 'Staging preview',
+    kicker: 'Kids’ fishing lessons',
     url: 'https://boazfishing.innocloud.net',
     summary:
-      'Lesson booking in Charleston on a custom engine. A SQLite-backed Cloudflare Durable Object holds the schedule, so there is no separate database service to run.',
-    details: ['Guard against double bookings', 'Private instructor portal', 'Cancel links and calendar files for families'],
-    stack: ['SQLite Durable Object', 'Booking engine'],
-    shot: { alt: 'Boaz Fishing Co. preview booking screen: a four-step booking flow listing three lessons.' },
+      'Families book all three lessons online and get cancel links and calendar files. A custom engine blocks double bookings, and the instructor runs the schedule from a private portal.',
+    details: [
+      'Guard against double bookings',
+      'Private instructor portal',
+      'Cancel links and calendar files for families',
+      'No separate database service to run',
+    ],
+    chips: ['Custom Booking Engine', 'Instructor Portal', 'Cloudflare Edge'],
+    shot: {
+      alt: 'Boaz Fishing Co. preview: the lesson price, a tide chart and notes on what each learner practices.',
+      height: 2396,
+    },
   },
   {
     slug: 'mariam',
     name: 'Mariam Kaldas',
-    category: 'Leadership coaching practice',
-    status: 'Staging preview',
+    kicker: 'Leadership coaching',
     url: 'https://mariam.innocloud.net',
     summary:
-      'An editorial brand site for a leadership coach, rebuilt from Wix, with an admin portal for the headline, client stories, FAQ and booking link.',
+      'A leadership coach’s Wix site, rebuilt as an editorial brand site with self-hosted fonts. The headline, client stories, FAQ and booking link are edited in a code-free admin portal.',
     details: ['Static export with self-hosted fonts', 'Code-free admin portal', 'Saved edits publish by rebuilding the site'],
-    stack: ['Static export', 'Admin portal'],
-    shot: { alt: 'Mariam Kaldas preview home page: the headline “You meet every deadline except your own” beside a portrait by the water.' },
+    chips: ['Built-in /admin CMS', 'Self-Hosted Fonts', 'Cloudflare Edge'],
+    shot: {
+      alt: 'Mariam Kaldas preview home page: the headline “You meet every deadline except your own” beside a portrait by the water, then the coaching statements.',
+      height: 2500,
+    },
   },
   {
-    slug: 'dragonsden',
-    name: "Dragon's Den Pittsburgh",
-    category: 'Nonprofit ropes course & youth programs',
-    status: 'Redesign preview',
-    url: 'https://dragonsden.innocloud.net',
+    slug: 'charlestoncoptic',
+    name: 'St. Mary & St. George Coptic Orthodox Church',
+    kicker: 'Parish website',
+    url: 'https://charlestoncoptic.innocloud.net',
     summary:
-      'A ground-up redesign for a ropes course inside a former Homestead church. One scroll-driven tour of the course becomes a still layout on phones and for visitors who prefer reduced motion.',
-    details: ['Static export on Cloudflare', 'Program, camp, event and booking pages', 'Self-hosted fonts and images'],
-    stack: ['Edge Static', 'Self-hosted assets'],
-    // Its photo releases are unconfirmed, so no screenshot is committed.
-    shot: null,
+      'A Charleston parish’s Wix site, rebuilt with visit and giving pages, a 52-photo gallery and a contact form. A private manager posts the homepage announcement and takes it down on a set date.',
+    details: ['52-photo gallery in three albums', 'Announcement with expiry time and live preview', 'Contact form with email delivery'],
+    chips: ['/admin Announcements', '52-Photo Gallery', 'Cloudflare Edge'],
+    shot: {
+      alt: 'Charleston parish preview home page: the church name beside its building, service times and the new church home.',
+      height: 2260,
+    },
   },
 ];

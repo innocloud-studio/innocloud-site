@@ -24,7 +24,7 @@ const html = `<!doctype html><style>
   .rule { width: 160px; height: 10px; background: #a93418; }
 </style>
 <div class="top"><span style="font: 400 40px caslon">InnoCloud</span><div class="rule"></div></div>
-<h1>Websites built by hand, made to last.</h1>
+<h1>Custom websites engineered to last.</h1>
 <div class="bottom"><span>InnoCloud Web Studio</span><span>Pittsburgh, PA · innocloud.com</span></div>`;
 
 const browser = await chromium.launch();

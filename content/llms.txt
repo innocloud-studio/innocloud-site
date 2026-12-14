@@ -9,7 +9,7 @@ Contact: zeke@innocloud.com
 - Managed Hosting & Care: edge hosting, security headers, content and feature updates, direct support. Custom-scoped after a discovery call.
 
 ## Pages
-- [Work](https://innocloud.com/work): five website previews and what was engineered for each
+- [Work](https://innocloud.com/work): four website previews (Total Property Management, Boaz Fishing Co., Mariam Kaldas, St. Mary & St. George Coptic Orthodox Church) and what was engineered for each
 - [Services](https://innocloud.com/services): engagement models and process
 - [About](https://innocloud.com/about): the studio
 - [Contact](https://innocloud.com/contact): project inquiry form and email

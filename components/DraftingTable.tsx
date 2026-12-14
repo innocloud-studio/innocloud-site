@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { BEATS } from '@/lib/build';
+import { SectionIndex } from './SectionIndex';
 import { Specimen } from './Specimen';
 
 /**
@@ -11,11 +12,12 @@ export function DraftingTable() {
   return (
     <section id="process" className="section draft" aria-labelledby="process-heading">
       <div className="wrap section-head">
+        <SectionIndex n={2}>How we build</SectionIndex>
         <h2 id="process-heading" className="t-display">
-          How we build
+          One page, four beats.
         </h2>
         <p className="muted">
-          One page in four beats, from a ruled sheet to a live address. Every project starts with a short discovery call:{' '}
+          From a ruled sheet to a live address. Every project starts with a short discovery call:{' '}
           <a href="/services#how-it-runs">how a project runs</a>.
         </p>
       </div>

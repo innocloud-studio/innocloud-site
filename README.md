@@ -42,7 +42,11 @@ The home page's "How we build" section is the one scroll scene. `app/stage.css` 
 
 The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure again before changing them, and after any change that could move them.
 
-Portfolio images are committed, and this repository is public. To retake them, run `npm run capture:work`, then **look at every image** before committing it. A project with `shot: null` in `lib/work.ts` (Dragon's Den, until its photo releases are confirmed) shows a typographic card and is not captured.
+### The preview windows
+
+Each project in `lib/work.ts` shows a capture about two and a half to three screens tall inside a plain browser frame. A mouse resting on it glides down the page; touch and keyboard use the pill. It is CSS (`app/globals.css`) plus a few lines in `public/studio.js` that flip one attribute: no iframe and no inner scroll box, so the page keeps the wheel. Under reduced motion the top of the page stays still.
+
+Portfolio images are committed, and this repository is public. To retake them, run `npm run capture:work`, then **look at every image** before committing it: identifiable people, above all children, stay out of frame (the Boaz Fishing window starts below its photographs, and the script stops if one slips in). If a capture's height changes, copy it into `shot.height`.
 
 ## Branch → preview → production
 
