@@ -17,7 +17,7 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'InnoCloud · Hand-built websites from a Pittsburgh studio', template: '%s · InnoCloud' },
+  title: { default: 'InnoCloud — Pittsburgh Web Design & Custom Websites', template: '%s — InnoCloud' },
   description: DESCRIPTION,
   openGraph: { type: 'website', siteName: SITE.name, locale: 'en_US', images: ['/og.png'] },
   robots: IS_PRODUCTION ? { index: true, follow: true } : { index: false, follow: false },

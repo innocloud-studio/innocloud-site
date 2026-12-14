@@ -249,6 +249,24 @@ test('every page footer and the about page use the studio name', async ({ page }
   await expect(page.getByRole('main')).toContainText('InnoCloud Web Studio is Zeke & Andrew, father and son');
 });
 
+test('titles the home page for local search and each inner page after itself, in social tags too', async ({ page }) => {
+  for (const [route, title] of [
+    ['/', 'InnoCloud — Pittsburgh Web Design & Custom Websites'],
+    ['/work', 'Work — InnoCloud'],
+    ['/services', 'Services — InnoCloud'],
+    ['/about', 'About — InnoCloud'],
+    ['/contact', 'Contact — InnoCloud'],
+    ['/privacy', 'Privacy — InnoCloud'],
+    ['/no-such-page', 'Page not found — InnoCloud'],
+  ] as const) {
+    await page.goto(route);
+    await expect(page, route).toHaveTitle(title);
+    for (const tag of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+      await expect(page.locator(tag), `${route} ${tag}`).toHaveAttribute('content', title);
+    }
+  }
+});
+
 test('no page shows placeholder wording', async ({ page }) => {
   for (const [route] of ROUTES) {
     await page.goto(route);
