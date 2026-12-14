@@ -20,7 +20,7 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 
 ## How it works
 
-- Pages are built with Next.js as a **static export**. `scripts/postbuild.mjs` then removes the framework's JavaScript, so the only script shipped is `public/form.js`. Do not add `'use client'` components: the build fails on them.
+- Pages are built with Next.js as a **static export**. `scripts/postbuild.mjs` then removes the framework's JavaScript, so the only scripts shipped are `public/studio.js` (every page) and `public/form.js` (the contact form). Neither needs a build step. Do not add `'use client'` components: the build fails on them.
 - Cloudflare serves `out/` directly. The Worker (`src/worker.ts`) runs **only** for `/api/*`.
 - `wrangler.jsonc` has a `build.command`, so `wrangler deploy` builds the site itself. The GitHub workflows need no build step.
 - Only `--env production` builds an indexable site, with `sitemap.xml`, `llms.txt` and structured data. Everything else is `noindex` with `Disallow: /`.
@@ -32,7 +32,14 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 | Portfolio entries | `lib/work.ts` |
 | FAQ (page and `FAQPage` JSON-LD) | `lib/faq.ts` |
 | Page copy and layout | `app/`, `components/` |
+| Drafting table beats, request paths, lab figures | `lib/build.ts` |
 | Colours | `app/styles/brand.tokens.css` |
+
+### The drafting table
+
+The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. Without JavaScript the finished frame shows with all four steps.
+
+The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure again before changing them, and after any change that could move them.
 
 Portfolio images are committed. To retake them, run `npm run capture:work`, then **look at every image** before committing it.
 

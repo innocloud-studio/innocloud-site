@@ -74,7 +74,8 @@ test('ships no framework JavaScript, and uses the studio fonts on a first visit'
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
   });
   for (const [route] of ROUTES) await page.goto(route, { waitUntil: 'networkidle' });
-  expect(scripts).toEqual(['/form.js']);
+  expect([...new Set(scripts)].sort()).toEqual(['/form.js', '/studio.js']);
+  expect(scripts.filter((s) => s === '/studio.js')).toHaveLength(ROUTES.length);
   await page.goto('/', { waitUntil: 'networkidle' });
   const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family));
   expect(loaded.length).toBeGreaterThanOrEqual(3);
@@ -144,4 +145,12 @@ test('the production build is indexable and publishes its metadata', async ({ pa
   expect((await request.get('/llms.txt')).status()).toBe(200);
   const card = await page.locator('meta[property="og:image"]').getAttribute('content');
   expect((await request.get(new URL(card!).pathname)).headers()['content-type']).toBe('image/png');
+});
+
+test('the first screenshot on /work is not lazy, since it is the largest thing on the first screen', async ({ page }) => {
+  await page.goto('/work');
+  const shots = page.locator('.work-item__media img');
+  await expect(shots.first()).toHaveAttribute('loading', 'eager');
+  await expect(shots.first()).toHaveAttribute('fetchpriority', 'high');
+  await expect(shots.nth(1)).toHaveAttribute('loading', 'lazy');
 });

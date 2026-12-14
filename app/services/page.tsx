@@ -24,7 +24,7 @@ export default function ServicesPage() {
           <Engagements level={2} />
         </div>
       </section>
-      <section className="section" aria-labelledby="process-heading">
+      <section id="how-it-runs" className="section" aria-labelledby="process-heading">
         <div className="wrap split">
           <h2 id="process-heading" className="t-display split__lead">
             How a project runs
@@ -34,7 +34,7 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
-      <section className="section" aria-labelledby="compare-heading">
+      <section id="compare" className="section" aria-labelledby="compare-heading">
         <div className="wrap">
           <div className="section-head">
             <h2 id="compare-heading" className="t-display">

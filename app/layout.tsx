@@ -8,6 +8,8 @@ import { display, mono, sans } from './fonts';
 import './styles/tokens.css';
 import './styles/brand.tokens.css';
 import './globals.css';
+import './stage.css';
+import './studio.css';
 import './motion.scroll.css';
 
 const DESCRIPTION =
@@ -51,6 +53,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
+        {/* One polite announcer for the copy buttons. The script is the site's only one outside /contact. */}
+        <span className="visually-hidden" data-copy-status="" aria-live="polite" />
+        <script type="module" src="/studio.js" defer />
         {IS_PRODUCTION ? <JsonLd data={ORGANIZATION} /> : null}
       </body>
     </html>

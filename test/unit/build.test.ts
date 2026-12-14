@@ -14,7 +14,8 @@ describe('stripRuntime', () => {
     '<body><script src="/_next/static/chunks/d.js" async=""></script>',
     '<script>self.__next_f.push([1,"x"])</script>',
     '<script type="application/ld+json">{"@type":"Organization"}</script>',
-    '<script src="/form.js" defer=""></script></body>',
+    '<script src="/form.js" defer=""></script>',
+    '<script type="module" src="/studio.js" defer=""></script></body>',
   ].join('');
   const out = stripRuntime(html);
 
@@ -23,9 +24,10 @@ describe('stripRuntime', () => {
     expect(out).not.toMatch(/\/_next\/[^"]*\.js/);
   });
 
-  it('keeps structured data, our own script, styles and fonts', () => {
+  it('keeps structured data, our own scripts, styles and fonts', () => {
     expect(out).toContain('application/ld+json');
     expect(out).toContain('src="/form.js"');
+    expect(out).toContain('<script type="module" src="/studio.js"');
     expect(out).toContain('c.css');
     expect(out).toContain('font.woff2');
   });

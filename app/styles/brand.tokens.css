@@ -16,6 +16,13 @@
   --color-danger: #9c2d16;
   --color-success: var(--color-ink);
 
+  /* Drafting marks: the redline at half strength, and the keyline on the specimen's ink plate. */
+  --color-redline-faint: color-mix(in srgb, var(--accent) 50%, transparent);
+  --color-plate-keyline: color-mix(in srgb, var(--color-canvas) 42%, transparent);
+  --border-hairline: 1px solid var(--color-hairline);
+  --border-strong: 1px solid var(--color-hairline-strong);
+  --border-draft: 1px dashed var(--color-hairline-strong);
+
   --weight-display: 400;
   --font-serif: var(--font-caslon), ui-serif, serif;
   --font-sans: var(--font-plex-sans), ui-sans-serif, sans-serif;

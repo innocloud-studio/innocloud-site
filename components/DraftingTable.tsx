@@ -1,0 +1,60 @@
+import { Fragment } from 'react';
+import { BEATS } from '@/lib/build';
+import { Specimen } from './Specimen';
+
+/**
+ * The studio's one scroll scene. app/stage.css pins it on wide screens that allow motion and
+ * public/studio.js scrubs it. Everywhere else the same specimen switches beats in place, and
+ * without script it shows the finished page with all four steps.
+ */
+export function DraftingTable() {
+  return (
+    <section id="process" className="section draft" aria-labelledby="process-heading">
+      <div className="wrap section-head">
+        <h2 id="process-heading" className="t-display">
+          How we build
+        </h2>
+        <p className="muted">
+          One page in four beats, from a ruled sheet to a live address. Every project starts with a short discovery call:{' '}
+          <a href="/services#how-it-runs">how a project runs</a>.
+        </p>
+      </div>
+
+      <div
+        className="draft__track"
+        data-scene="drafting-table"
+        data-scene-purpose="Shows one page going from a ruled blueprint to a live Cloudflare edge launch, beat by beat."
+      >
+        <div className="draft__stage" data-scene-stage="">
+          <div className="wrap draft__grid">
+            <div className="draft__specimen" data-scene-static="">
+              <Specimen />
+            </div>
+
+            <div className="draft__controls">
+              <div className="beats" role="group" aria-label="Build beats">
+                {BEATS.map((beat, i) => (
+                  <Fragment key={beat.name}>
+                    <h3 className="beat__title">
+                      <button type="button" disabled data-beat-button="" aria-describedby={`beat-${i + 1}`}>
+                        <span className="beat__number">{String(i + 1).padStart(2, '0')}</span>{' '}
+                        <span className="beat__full">{beat.name}</span>
+                        <span className="beat__short">{beat.short}</span>
+                      </button>
+                    </h3>
+                    <p className="beat__note" id={`beat-${i + 1}`} data-active={i === 0 ? '' : undefined}>
+                      {beat.text}
+                    </p>
+                  </Fragment>
+                ))}
+              </div>
+              <div className="draft__rail" data-scene-motion="" aria-hidden="true">
+                <span />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

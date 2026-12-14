@@ -1,0 +1,404 @@
+/* The request-path comparator and the copy button. Motion is transform, opacity, clip-path and
+   stroke-dashoffset only, on the studio's one curve. */
+
+/* ---------- segmented control ---------- */
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 32rem;
+  margin-bottom: var(--space-6);
+  border: var(--border-strong);
+  padding: var(--space-1);
+}
+
+.segmented button,
+.segmented__labels > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.segmented button {
+  min-height: var(--tap-primary);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.segmented__thumb {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  overflow: hidden;
+  width: calc(50% - var(--space-1));
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  pointer-events: none;
+  transition: transform var(--dur-state) var(--ease-out);
+}
+
+/* The labels move opposite to the thumb, so each one inverts exactly under it. */
+.segmented__labels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 200%;
+  height: 100%;
+  transition: transform var(--dur-state) var(--ease-out);
+}
+
+.paths[data-view='edge'] .segmented__thumb {
+  transform: translate3d(100%, 0, 0);
+}
+
+.paths[data-view='edge'] .segmented__labels {
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* ---------- panels and request chains ---------- */
+
+.paths__panels {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.path {
+  min-width: 0;
+}
+
+.path__title {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-serif);
+  font-size: var(--step-3);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+}
+
+/* A ruled run with a joint at each hop, not a row of boxes. */
+.chain {
+  display: flex;
+  flex-direction: column;
+  counter-reset: hop;
+}
+
+.node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 0 var(--space-3) var(--space-6);
+  counter-increment: hop;
+}
+
+.node:last-child {
+  padding-bottom: 0;
+}
+
+/* The run from this joint to the next one. */
+.node::before {
+  position: absolute;
+  top: 0.5rem;
+  bottom: -0.5rem;
+  left: 4px;
+  width: 1px;
+  background: var(--color-ink);
+  content: '';
+  transform-origin: top;
+}
+
+.node:last-child::before {
+  content: none;
+}
+
+/* The joint. */
+.node::after {
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-canvas);
+  content: '';
+}
+
+.path--edge .node:last-child::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.node__name {
+  font-weight: var(--weight-ui);
+  line-height: 1.3;
+}
+
+.node__name::before {
+  display: inline-block;
+  min-width: var(--space-6);
+  color: var(--color-ink-secondary);
+  content: counter(hop, decimal-leading-zero);
+  content: counter(hop, decimal-leading-zero) / '';
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-body);
+}
+
+.node__note {
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.path__notes {
+  display: grid;
+  gap: var(--space-4) var(--grid-gutter);
+  margin-top: var(--space-6);
+}
+
+.path__notes li {
+  border-top: var(--border-hairline);
+  padding-top: var(--space-3);
+}
+
+.path__notes strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-ui);
+}
+
+.path__notes span {
+  display: block;
+  color: var(--color-ink-secondary);
+}
+
+.path__caption {
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--step--1);
+}
+
+@media (min-width: 48rem) {
+  .path__notes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .chain {
+    flex-direction: row;
+    gap: var(--space-4);
+  }
+
+  .node {
+    flex: 1 1 0;
+    padding: var(--space-5) 0 0;
+  }
+
+  .node::before {
+    top: 3px;
+    right: calc(-1 * var(--space-4));
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 1px;
+    transform-origin: left;
+  }
+
+  .node::after {
+    top: 0;
+  }
+
+  /* Side by side, the step number sits above the name. */
+  .node__name::before {
+    display: block;
+  }
+}
+
+/* ---------- tabbed presentation (script available) ---------- */
+
+@media (scripting: enabled) {
+  /* One shared cell: the taller path sets the height, so switching never moves the page. */
+  .paths__panels > * {
+    grid-area: 1 / 1;
+  }
+
+  .path__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .paths[data-view='edge'] .path--plugin,
+  .paths[data-view='plugin'] .path--edge {
+    visibility: hidden;
+  }
+
+  .paths[data-view='edge'] .path--plugin :is(.node, .path__notes li),
+  .paths[data-view='plugin'] .path--edge :is(.node, .path__notes li) {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  .paths[data-view='edge'] .path--plugin .node::before,
+  .paths[data-view='plugin'] .path--edge .node::before {
+    transform: scale(0);
+  }
+
+  /* Only the arriving path transitions; the leaving one is gone at once. */
+  .paths[data-view='edge'] .path--edge :is(.node, .path__notes li),
+  .paths[data-view='plugin'] .path--plugin :is(.node, .path__notes li) {
+    transition:
+      opacity var(--dur-state-slow) var(--ease-out),
+      transform var(--dur-state-slow) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger-carousel));
+  }
+
+  .paths[data-view='edge'] .path--edge .node::before,
+  .paths[data-view='plugin'] .path--plugin .node::before {
+    transition: transform var(--dur-state-slow) var(--ease-out) calc(var(--i, 0) * var(--stagger-carousel));
+  }
+
+  .node:nth-child(2) {
+    --i: 1;
+  }
+
+  .node:nth-child(3) {
+    --i: 2;
+  }
+
+  .node:nth-child(4) {
+    --i: 3;
+  }
+
+  .node:nth-child(5) {
+    --i: 4;
+  }
+
+  .node:nth-child(6) {
+    --i: 5;
+  }
+}
+
+@media (scripting: none) {
+  .segmented,
+  .copy {
+    display: none;
+  }
+}
+
+/* ---------- copy the address ---------- */
+
+/* Its space is held from the first paint; studio.js only makes it visible. */
+.copy {
+  display: inline-flex;
+  visibility: hidden;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.copy[data-ready] {
+  visibility: visible;
+}
+
+.copy:hover {
+  border-color: var(--color-ink);
+}
+
+.copy:active {
+  transform: scale(0.985);
+}
+
+.copy__icons,
+.copy__label {
+  display: inline-grid;
+}
+
+.copy__icons {
+  width: 16px;
+  height: 16px;
+}
+
+.copy__icons > *,
+.copy__label > * {
+  grid-area: 1 / 1;
+}
+
+.copy__icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+}
+
+.copy__icon--check {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.copy__icon--check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-ui-slow) var(--ease-out);
+}
+
+.copy__label > :last-child,
+.copy[data-copied] .copy__label > :first-child {
+  visibility: hidden;
+}
+
+.copy[data-copied] .copy__label > :last-child {
+  visibility: visible;
+}
+
+.copy[data-copied] .copy__icon--copy {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.copy[data-copied] .copy__icon--check {
+  opacity: 1;
+  transform: none;
+}
+
+.copy[data-copied] .copy__icon--check path {
+  stroke-dashoffset: 0;
+}
+
+.email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+}

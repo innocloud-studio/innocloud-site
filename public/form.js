@@ -1,4 +1,4 @@
-// Progressive enhancement for the project inquiry form: the only script the site ships.
+// Progressive enhancement for the project inquiry form. (public/studio.js is the site's other script.)
 // Without it the form still posts to /api/contact, and the Worker redirects back to
 // /contact#sent, #not-sent or #invalid.
 const form = document.querySelector('#contact-form');

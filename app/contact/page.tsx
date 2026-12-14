@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CopyEmail } from '@/components/CopyEmail';
 import { PageIntro } from '@/components/PageIntro';
 import { PROJECT_TYPES, SITE, TURNSTILE_SITE_KEY } from '@/lib/site';
 
@@ -105,10 +106,11 @@ export default function ContactPage() {
             <h2 id="direct-heading" className="t-title">
               Prefer email?
             </h2>
-            <p>
+            <p className="email-row">
               <a className="text-link" href={`mailto:${SITE.email}`}>
                 {SITE.email}
               </a>
+              <CopyEmail />
             </p>
             <p className="muted">Helpful to include:</p>
             <ul className="ledger">

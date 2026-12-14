@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { Comparison } from '@/components/Comparison';
+import { DraftingTable } from '@/components/DraftingTable';
 import { Engagements } from '@/components/Engagements';
 import { Faq } from '@/components/Faq';
 import { InquiryCta } from '@/components/InquiryCta';
 import { JsonLd } from '@/components/JsonLd';
-import { Process } from '@/components/Process';
+import { RequestPaths } from '@/components/RequestPaths';
+import { ArrowRight } from '@/components/Arrow';
 import { WorkList } from '@/components/WorkList';
 import { FAQ } from '@/lib/faq';
 import { IS_PRODUCTION, SITE } from '@/lib/site';
@@ -97,24 +98,18 @@ export default function HomePage() {
             <h2 id="compare-heading" className="t-display">
               Why hand-engineered
             </h2>
-            <p className="muted">What changes when the site is built for you instead of assembled from a theme and plugins.</p>
+            <p className="muted">
+              What changes when the site is built for you instead of assembled from a theme and plugins.{' '}
+              <a href="/services#compare">Side by side</a>.
+            </p>
           </div>
-          <Comparison />
+          <RequestPaths />
         </div>
       </section>
 
-      <section className="section" aria-labelledby="process-heading">
-        <div className="wrap split">
-          <h2 id="process-heading" className="t-display split__lead">
-            Three steps
-          </h2>
-          <div className="split__body">
-            <Process />
-          </div>
-        </div>
-      </section>
+      <DraftingTable />
 
-      <section className="section" aria-labelledby="faq-heading">
+      <section id="faq" className="section" aria-labelledby="faq-heading">
         <div className="wrap split">
           <h2 id="faq-heading" className="t-display split__lead">
             Fair questions
@@ -136,6 +131,7 @@ export default function HomePage() {
             </p>
             <a className="text-link" href="/about">
               About the studio
+              <ArrowRight />
             </a>
           </div>
         </div>

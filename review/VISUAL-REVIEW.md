@@ -1,11 +1,104 @@
 # Visual review (AD-08)
 
-38 captures of 6 routes at 1280x800 and 375x812 (`visual-review.ts` against `wrangler dev`, production build), plus dark mode, the open phone menu and the form's error and failure states. Screenshots are regenerated on demand and not committed.
+Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.0.1:8787.
 
 ## Probe flags
-- `no [data-scene] on /` at 1280 and 375: **left as is, intentional.** A studio's home page is a list of real work and plain answers; a scroll scene would add motion with nothing to explain, and the brief asked for restraint.
+- none
+
+The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
 
 ## Inspection log
+Open every file. Verdict = `ok` or the flaw seen (spacing balance, type hierarchy, crop, contrast, consistency with `/`).
+
+| Route | Viewport | Part | File | Verdict |
+|---|---|---|---|---|
+| `/` | 1280 | fold | `screens/home-1280-fold.png` | ok; unchanged from Pass 1 apart from the ink tick under the hero |
+| `/` | 1280 | scene1-entry | `screens/home-1280-scene1-entry.png` | ok after Q1, Q2 |
+| `/` | 1280 | scene1-mid | `screens/home-1280-scene1-mid.png` | ok after Q2, Q3; see note on the empty dials |
+| `/` | 1280 | footer | `screens/home-1280-footer.png` | ok |
+| `/` | 1280 | full | `screens/home-1280-full.png` | ok after Q9; see note on the blank track |
+| `/` | 375 | fold | `screens/home-375-fold.png` | ok |
+| `/` | 375 | scene1-entry | `screens/home-375-scene1-entry.png` | ok after Q1, Q5, Q12 |
+| `/` | 375 | scene1-mid | `screens/home-375-scene1-mid.png` | ok after Q12; same as entry, the phone layout does not scrub |
+| `/` | 375 | footer | `screens/home-375-footer.png` | ok |
+| `/` | 375 | full | `screens/home-375-full.png` | ok after Q9, Q10, Q12; see note on the gap under the short path |
+| `/work` | 1280 | fold | `screens/work-1280-fold.png` | ok |
+| `/work` | 1280 | footer | `screens/work-1280-footer.png` | ok |
+| `/work` | 1280 | full | `screens/work-1280-full.png` | ok; badges sit between the summary and the detail list |
+| `/work` | 375 | fold | `screens/work-375-fold.png` | ok |
+| `/work` | 375 | footer | `screens/work-375-footer.png` | ok |
+| `/work` | 375 | full | `screens/work-375-full.png` | ok |
+| `/services` | 1280 | fold | `screens/services-1280-fold.png` | ok |
+| `/services` | 1280 | footer | `screens/services-1280-footer.png` | ok |
+| `/services` | 1280 | full | `screens/services-1280-full.png` | ok |
+| `/services` | 375 | fold | `screens/services-375-fold.png` | ok |
+| `/services` | 375 | footer | `screens/services-375-footer.png` | ok |
+| `/services` | 375 | full | `screens/services-375-full.png` | ok |
+| `/about` | 1280 | fold | `screens/about-1280-fold.png` | ok |
+| `/about` | 1280 | footer | `screens/about-1280-footer.png` | ok |
+| `/about` | 1280 | full | `screens/about-1280-full.png` | ok |
+| `/about` | 375 | fold | `screens/about-375-fold.png` | ok |
+| `/about` | 375 | footer | `screens/about-375-footer.png` | ok |
+| `/about` | 375 | full | `screens/about-375-full.png` | ok |
+| `/contact` | 1280 | fold | `screens/contact-1280-fold.png` | ok; copy button sits beside the address |
+| `/contact` | 1280 | tool | `screens/contact-1280-tool.png` | ok |
+| `/contact` | 1280 | footer | `screens/contact-1280-footer.png` | ok |
+| `/contact` | 1280 | full | `screens/contact-1280-full.png` | ok |
+| `/contact` | 375 | fold | `screens/contact-375-fold.png` | ok |
+| `/contact` | 375 | tool | `screens/contact-375-tool.png` | ok |
+| `/contact` | 375 | footer | `screens/contact-375-footer.png` | ok; both copy buttons align with their addresses |
+| `/contact` | 375 | full | `screens/contact-375-full.png` | ok |
+| `/privacy` | 1280 | fold | `screens/privacy-1280-fold.png` | ok |
+| `/privacy` | 1280 | footer | `screens/privacy-1280-footer.png` | ok |
+| `/privacy` | 1280 | full | `screens/privacy-1280-full.png` | ok |
+| `/privacy` | 375 | fold | `screens/privacy-375-fold.png` | ok |
+| `/privacy` | 375 | footer | `screens/privacy-375-footer.png` | ok |
+| `/privacy` | 375 | full | `screens/privacy-375-full.png` | ok |
+
+## Polish pass
+| # | Flaw (route, viewport, part) | Fix (file, token or value) | Re-shot file |
+|---|---|---|---|
+| Q1 | stray double rules beside "0 CLS" (`/`, all, beat 1) | `writing-mode` had rotated the logical borders; physical borders in `app/stage.css` | `home-1280-scene1-entry` |
+| Q2 | edge arcs did not reach their labels (`/`, all, beat 4) | the SVG was letterboxing; one viewBox per frame shape in `Specimen.tsx` | `home-1280-full`, beat 4 |
+| Q3 | cursors sat on "Get in touch", ledger text, the dials and the plate caption | new waypoints in `public/studio.js` and matching frames in `app/stage.css` | all four beats, 320 to 1920 wide |
+| Q4 | address text ran into the status word (320px) | sheet number hidden under 22.5rem, address clips | beats at 320 |
+| Q5 | edge-panel heading wrapped and clipped the node labels (320px) | heading on one line, tracking 0.02em | beats at 320 |
+| Q6 | four-step column barely fit a 1024x672 window | tighter titles and notes under 48rem of height | 1024x672, beats 1 and 4 |
+| Q7 | section tick would drift off the content column on very wide screens | `left: max(var(--grid-margin), ...)` in `app/motion.scroll.css` | `home-1280-fold` |
+| Q8 | AD-06 probe: page and drawer layers shared a pixel row | page layer stops 0.5% short (`inset` bottom 29.5%) | `home-1280-scene1-mid` |
+| Q9 | specimen blank in full-page captures | offscreen layout skip now ends once the script starts the table | `home-1280-full`, `home-375-full` |
+| Q10 | tall gap under the shorter request path on phones | step number inline with the name, less space between hops | both paths at 375 |
+| Q11 | unpinned on a short window the sheet ran past the fold, hiding the status line and station labels | the size cap in `app/stage.css` now allows for the sheet's own chrome | 1366x657 reduced motion, 1280x580 |
+| Q12 | on phones the specimen button touched the photo plate and read as one black shape | text block set tighter and plate lowered under 40rem in `app/stage.css` | beats at 375 and 320 |
+| Q13 | 1366x768 laptops fell outside the pinned table | pin from 38rem of window height, not 42rem | 1366x657 and 1280x610, four beats each |
+| Q14 | `/work` largest element was a lazy-loaded screenshot | first shot loads eagerly (`components/WorkList.tsx`) | no visual change; test in `pages.spec.ts` |
+
+The 42 captures were regenerated after Q14 with probes clean. The areas Q11 to Q13 change were re-read in separate captures.
+
+Also checked outside the 42 captures: all four beats at 320, 375, 768, 1024, 1280 and 1920 wide, both request paths at 375 and 1280, dark mode (fold, gate drawer, copy button), work hover, an open FAQ item and the copied state.
+
+| Layout | Size | Verdict |
+|---|---|---|
+| reduced motion, unpinned | 1280x800 beats 1 to 4, 1366x657 beats 3 and 4 | ok after Q11; the current beat is marked by its red number and darker note |
+| short window, unpinned | 1280x580 beats 1 and 4 | ok after Q11 |
+| short window, pinned | 1366x657 and 1280x610 beats 1 to 4 | ok after Q13 |
+| no JavaScript, specimen and four steps | 1280 and 375 | ok after Q12; finished sheet, every step readable |
+| no JavaScript, request paths | 1280 and 375 | ok; both paths stack under their own headings |
+
+Notes
+- The blank band under "How we build" in `home-1280-full` is the pinned scroll track (280vh). A full-page capture does not scroll, so the sheet cannot travel down it.
+- On phones both request paths share one box sized to the longer one, so switching never moves the page. The shorter path leaves space below it.
+- Beat 3 mid-frames show empty dials and dots for checks not yet reached. They fill with scroll.
+- The photo plate is a labelled placeholder on purpose. No client work or stock photograph stands in for a specimen.
+
+## Pass 1 log (kept for history)
+
+38 captures of 6 routes at 1280x800 and 375x812 (`visual-review.ts` against `wrangler dev`, production build), plus dark mode, the open phone menu and the form's error and failure states. Screenshots are regenerated on demand and not committed.
+
+### Probe flags
+- `no [data-scene] on /` at 1280 and 375: **left as is, intentional.** A studio's home page is a list of real work and plain answers; a scroll scene would add motion with nothing to explain, and the brief asked for restraint.
+
+### Inspection log
 All 38 were read on the first capture. After the polish pass the changed areas were re-shot and re-read (folds, footers, affected full pages). P7 was applied last and confirmed by measuring the gap at both widths and re-reading the `/contact` 1280 fold. "P1".."P8" point to the polish pass below.
 
 | Route | Viewport | Part | Verdict |
@@ -56,7 +149,7 @@ Notes
 - The St. Mary & St. George capture is that site's real first screen at 1280x800, so the next section's heading is cut by the frame. Kept: it is not staged.
 - At 375px the headline wraps "built by / hand". Forcing the phrase onto its own line adds a third line and pushes the proof block below the fold.
 
-## Polish pass
+### Polish pass
 | # | Flaw | Fix | Checked on |
 |---|---|---|---|
 | P1 | 1280 headline split "built by / hand" | from 80rem the copy spans 8 columns and breaks at the comma (`.hero__line`) | `home-1280-fold` |

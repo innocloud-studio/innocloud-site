@@ -1,0 +1,1422 @@
+/* The drafting table (the home page's one scroll scene).
+
+   Every moving part reads a custom property. data-beat gives the settled value of each, used by the
+   step buttons on phones and with reduced motion. On a pinned desktop public/studio.js writes the
+   same properties from scroll progress. The defaults are beat 4, so without JavaScript the finished
+   sheet shows. Only transform, opacity, clip-path and stroke-dashoffset change. */
+
+/* ---------- beat frames (test/unit/studio.test.ts holds these to studio.js) ---------- */
+
+.draft__track {
+  --p: 1;
+  --v-grid: 1;
+  --v-wire: 1;
+  --v-dims: 0;
+  --v-type: 1;
+  --v-tokens: 1;
+  --v-plate: 1;
+  --v-dad: 1;
+  --v-gate: 1;
+  --v-c1: 1;
+  --v-c2: 1;
+  --v-c3: 1;
+  --v-c4: 1;
+  --v-dial: 1;
+  --v-edge: 1;
+  --v-live: 1;
+  --v-route: 1;
+  --v-settle: 1;
+  --zx: 47;
+  --zy: 40;
+  --dx: 80;
+  --dy: 16;
+  position: relative;
+}
+
+.draft__track[data-beat='1'] {
+  --p: 0.24;
+  --v-dims: 1;
+  --v-type: 0;
+  --v-tokens: 0;
+  --v-plate: 0;
+  --v-dad: 0;
+  --v-gate: 0;
+  --v-c1: 0;
+  --v-c2: 0;
+  --v-c3: 0;
+  --v-c4: 0;
+  --v-dial: 0;
+  --v-edge: 0;
+  --v-live: 0;
+  --v-route: 0;
+  --v-settle: 0;
+  --zx: 48;
+  --zy: 46;
+  --dx: 96;
+  --dy: 24;
+}
+
+.draft__track[data-beat='2'] {
+  --p: 0.49;
+  --v-gate: 0;
+  --v-c1: 0;
+  --v-c2: 0;
+  --v-c3: 0;
+  --v-c4: 0;
+  --v-dial: 0;
+  --v-edge: 0;
+  --v-live: 0;
+  --v-route: 0;
+  --v-settle: 0;
+  --zx: 26;
+  --zy: 41;
+  --dx: 86;
+  --dy: 52;
+}
+
+.draft__track[data-beat='3'] {
+  --p: 0.745;
+  --v-edge: 0;
+  --v-live: 0;
+  --v-route: 0;
+  --v-settle: 0;
+  --zx: 50;
+  --zy: 74;
+  --dx: 92;
+  --dy: 72;
+}
+
+/* ---------- stage layout ---------- */
+
+.draft__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.draft__controls {
+  position: relative;
+}
+
+.draft__rail {
+  display: none;
+}
+
+/* ---------- the specimen: a drafting sheet ---------- */
+
+.specimen {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  border: var(--border-strong);
+  background: var(--color-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+/* Registration marks on the four corners. */
+.specimen::before,
+.specimen::after,
+.specimen__chrome::before,
+.specimen__status::after {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background:
+    linear-gradient(var(--color-ink), var(--color-ink)) center / 1px 100% no-repeat,
+    linear-gradient(var(--color-ink), var(--color-ink)) center / 100% 1px no-repeat;
+  content: '';
+}
+
+.specimen::before {
+  top: -7px;
+  left: -7px;
+}
+
+.specimen::after {
+  top: -7px;
+  right: -7px;
+}
+
+.specimen__chrome::before {
+  bottom: -7px;
+  left: -7px;
+}
+
+.specimen__status::after {
+  right: -7px;
+  bottom: -7px;
+}
+
+.specimen__chrome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: var(--border-hairline);
+  padding: var(--space-2) var(--space-3);
+  text-transform: uppercase;
+}
+
+.specimen__address {
+  display: grid;
+  justify-self: center;
+  width: 100%;
+  overflow: hidden;
+  max-width: 20rem;
+  border: var(--border-hairline);
+  padding: 2px var(--space-2);
+  text-transform: none;
+}
+
+.specimen__address > * {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.lock {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.lock__shackle {
+  transform: translateY(-1.5px);
+}
+
+.specimen__ruler {
+  position: relative;
+  height: 1.6rem;
+  border-bottom: var(--border-hairline);
+  background: repeating-linear-gradient(to right, var(--color-hairline-strong) 0 1px, transparent 1px calc(100% / 24)) left bottom / 100% 5px no-repeat;
+  color: var(--color-ink-secondary);
+  font-size: 0.625rem;
+}
+
+.specimen__ruler span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+}
+
+.specimen__ruler span:nth-child(1) {
+  left: 0;
+  transform: translateX(3px);
+}
+
+.specimen__ruler span:nth-child(2) {
+  left: 25%;
+}
+
+.specimen__ruler span:nth-child(3) {
+  left: 50%;
+}
+
+.specimen__ruler span:nth-child(4) {
+  left: 75%;
+}
+
+.specimen__ruler span:nth-child(5) {
+  left: 100%;
+  transform: translateX(calc(-100% - 3px));
+}
+
+.specimen__canvas {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+}
+
+/* The canvas is below the fold, so first paint can skip laying it out. studio.js ends the skip as
+   soon as it has started the table, so later captures and jumps find it drawn. Its size comes
+   from aspect-ratio alone, so nothing moves either way. */
+@media (scripting: enabled) {
+  .draft__track:not([data-mode]) .specimen__canvas {
+    content-visibility: auto;
+  }
+}
+
+.specimen__status {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  border-top: var(--border-strong);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink-secondary);
+  font-size: 0.6875rem;
+}
+
+.swap,
+.settle,
+.check__result {
+  display: inline-grid;
+}
+
+.swap > *,
+.settle > *,
+.check__result > * {
+  grid-area: 1 / 1;
+}
+
+.swap--end,
+.settle {
+  justify-items: end;
+}
+
+.settle__wait {
+  opacity: calc(1 - var(--v-settle));
+}
+
+.settle__done {
+  color: var(--color-ink);
+  opacity: var(--v-settle);
+}
+
+/* ---------- blueprint grid ---------- */
+
+.specimen__grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc(1 - var(--v-type) * 0.65);
+}
+
+.specimen__grid line {
+  stroke: var(--color-hairline);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, var(--v-grid) * 1.6 - var(--wave, 0), 1));
+}
+
+.specimen__grid line:nth-of-type(3n + 2) {
+  --wave: 0.3;
+}
+
+.specimen__grid line:nth-of-type(3n) {
+  --wave: 0.6;
+}
+
+.specimen__grid .redline {
+  stroke: var(--color-redline-faint);
+}
+
+.grid--compact {
+  display: none;
+}
+
+/* ---------- the page being drawn ---------- */
+
+/* Stops short of the band below, so the two text layers never share a pixel. */
+.page {
+  position: absolute;
+  inset: 0 0 29.5%;
+  display: block;
+}
+
+.page__title,
+.page__ledger,
+.page__plate {
+  position: absolute;
+  display: block;
+}
+
+.page__title {
+  top: 12.7%;
+  left: 4%;
+  width: 53.7%;
+  height: 52%;
+}
+
+.page__title > *,
+.page__plate > *,
+.row > * {
+  position: absolute;
+  inset: 0;
+}
+
+.wire {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6%;
+  border: var(--border-draft);
+  padding-inline: 4%;
+  opacity: calc(var(--v-wire) * (1 - var(--v-type)));
+  transform: translate3d(0, calc((1 - var(--v-wire)) * -12px), 0);
+}
+
+.bar {
+  display: block;
+  width: 72%;
+  height: 4%;
+  background: var(--color-hairline);
+}
+
+.bar--head {
+  width: 86%;
+  height: 15%;
+}
+
+.bar--short {
+  width: 50%;
+}
+
+.type {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  opacity: clamp(0, var(--v-type) * 2.5, 1);
+}
+
+.type__kicker {
+  color: var(--color-ink-secondary);
+  font-size: max(0.625rem, 1.45cqi);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.type__headline {
+  margin-block: 2.5% 2%;
+  font-family: var(--font-serif);
+  font-size: 5.6cqi;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.04;
+  clip-path: inset(0 calc((1 - var(--v-type)) * 100%) 0 0);
+}
+
+.type__headline > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.type__deck {
+  max-width: 92%;
+  color: var(--color-ink-secondary);
+  font-family: var(--font-sans);
+  font-size: max(0.6875rem, 1.7cqi);
+  line-height: 1.45;
+  transform: translate3d(0, calc((1 - var(--v-type)) * 10px), 0);
+}
+
+.type__cta {
+  margin-top: 4%;
+  border: 1px solid var(--color-ink);
+  padding: 0.45em 1.1em;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-family: var(--font-sans);
+  font-size: max(0.6875rem, 1.6cqi);
+  font-weight: var(--weight-ui);
+  opacity: var(--v-tokens);
+}
+
+.page__ledger {
+  top: 69.5%;
+  left: 4%;
+  display: flex;
+  flex-direction: column;
+  width: 53.7%;
+  height: 28%;
+}
+
+.row {
+  position: relative;
+  display: block;
+  flex: 1;
+  border-top: var(--border-hairline);
+}
+
+.wire--row {
+  border: 0;
+  padding: 0;
+}
+
+.wire--row .bar {
+  height: 22%;
+}
+
+.type--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3%;
+  white-space: nowrap;
+}
+
+.row__index {
+  color: var(--accent);
+  font-size: max(0.625rem, 1.35cqi);
+}
+
+.row__name {
+  font-family: var(--font-serif);
+  font-size: max(0.8125rem, 2.4cqi);
+}
+
+.row__text {
+  margin-left: auto;
+  color: var(--color-ink-secondary);
+  font-family: var(--font-sans);
+  font-size: max(0.625rem, 1.5cqi);
+}
+
+.page__plate {
+  inset: 12.7% 4% 2.5% 61.7%;
+}
+
+.wire--cross {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--color-hairline) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--color-hairline) 50%, transparent calc(50% + 1px));
+  opacity: calc(var(--v-wire) * (1 - var(--v-plate)));
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9% 6%;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  text-align: center;
+  clip-path: inset(0 0 calc((1 - var(--v-plate)) * 100%) 0);
+}
+
+.plate::before {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--color-plate-keyline);
+  content: '';
+}
+
+.plate__mark {
+  margin: auto;
+  font-family: var(--font-serif);
+  font-size: 13cqi;
+  line-height: 1;
+}
+
+.plate__caption {
+  font-size: max(0.5625rem, 1.25cqi);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Redline dimension callouts. */
+.dim {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.4em;
+  color: var(--accent);
+  font-size: max(0.625rem, 1.35cqi);
+  opacity: var(--v-dims);
+  transform: scaleX(calc(0.9 + var(--v-dims) * 0.1));
+}
+
+.dim::before,
+.dim::after {
+  position: absolute;
+  content: '';
+}
+
+.dim::before {
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--accent);
+}
+
+.dim::after {
+  inset: 15% 0;
+  border-right: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+}
+
+.dim > span {
+  position: relative;
+  z-index: 1;
+  padding-inline: 0.6em;
+  background: var(--color-canvas);
+  white-space: nowrap;
+}
+
+.dim--cols {
+  top: 4%;
+  right: 4%;
+  left: 4%;
+}
+
+.dim--measure {
+  top: 64.8%;
+  left: 4%;
+  width: 53.7%;
+}
+
+.dim--shift {
+  top: 12.7%;
+  right: 0.4%;
+  bottom: 2.5%;
+  width: 3.2%;
+  height: auto;
+  transform: scaleY(calc(0.9 + var(--v-dims) * 0.1));
+  writing-mode: vertical-rl;
+}
+
+.dim--shift::before {
+  inset: 0 auto 0 50%;
+  border-top: 0;
+  border-left: 1px solid var(--accent);
+}
+
+.dim--shift::after {
+  inset: 0 15%;
+  border-width: 1px 0;
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.dim--shift > span {
+  padding: 0.6em 0;
+}
+
+/* ---------- the bottom rule: sheet title block, gate drawer, edge panel ---------- */
+
+.band {
+  position: absolute;
+  inset: 71% 0 0;
+  display: block;
+  overflow: hidden;
+  border-top: var(--border-strong);
+  background: var(--color-surface-1);
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface-1);
+}
+
+.panel__head,
+.cell__label,
+.check__label,
+.dial__label {
+  color: var(--color-ink-secondary);
+  font-size: max(0.625rem, 1.25cqi);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel--sheet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.9fr);
+  opacity: calc(1 - var(--v-gate));
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  border-left: var(--border-hairline);
+  padding-inline: 1.8cqi;
+}
+
+.cell:first-child {
+  border-left: 0;
+}
+
+.cell__value {
+  font-size: max(0.625rem, 1.6cqi);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 1.6cqi;
+  font-size: max(0.625rem, 1.4cqi);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  opacity: var(--v-tokens);
+  transform: translate3d(0, calc((1 - var(--v-tokens)) * 8px), 0);
+}
+
+.swatch i {
+  width: 10px;
+  height: 10px;
+  border: var(--border-strong);
+}
+
+.swatch--paper i {
+  background: var(--color-canvas);
+}
+
+.swatch--ink i {
+  background: var(--color-ink);
+}
+
+.swatch--red i {
+  background: var(--accent);
+}
+
+.panel--gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.8cqi 2.5cqi;
+  padding: 1.3cqi 2cqi;
+  opacity: calc(var(--v-gate) * (1 - var(--v-edge)));
+  transform: translate3d(0, calc((1 - var(--v-gate)) * 101%), 0);
+}
+
+.panel--gate .panel__head {
+  grid-column: 1 / -1;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2cqi;
+}
+
+.check {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: var(--border-hairline);
+}
+
+.check:nth-child(1) {
+  --lock: var(--v-c1);
+}
+
+.check:nth-child(2) {
+  --lock: var(--v-c2);
+}
+
+.check:nth-child(3) {
+  --lock: var(--v-c3);
+}
+
+.check:nth-child(4) {
+  --lock: var(--v-c4);
+}
+
+.check__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.check__tick {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.check__tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--lock));
+}
+
+.check__result {
+  justify-self: start;
+  font-size: max(0.8125rem, 2.2cqi);
+}
+
+.check__wait {
+  color: var(--color-ink-secondary);
+  opacity: calc(1 - var(--lock));
+}
+
+.check__value {
+  opacity: var(--lock);
+  transform: translate3d(0, calc((1 - var(--lock)) * 6px), 0);
+}
+
+.dials {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: center;
+  justify-items: center;
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dial__face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(1.875rem, 5.6cqi);
+  height: max(1.875rem, 5.6cqi);
+}
+
+.dial__face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.dial__track {
+  stroke: var(--color-hairline);
+}
+
+.dial__arc {
+  stroke: var(--color-ink);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - 100 * var(--v-dial));
+}
+
+.dial__score {
+  font-size: max(0.625rem, 1.5cqi);
+  opacity: clamp(0, var(--v-dial) * 3 - 2, 1);
+}
+
+.panel--edge {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.3cqi 2cqi;
+  opacity: var(--v-edge);
+  transform: translate3d(0, calc((1 - var(--v-edge)) * 101%), 0);
+}
+
+.route,
+.route__labels {
+  display: block;
+}
+
+.route svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+}
+
+.route__map--compact {
+  display: none !important;
+}
+
+.route__arc {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, var(--v-route) * 2.2 - var(--leg, 0), 1));
+}
+
+.route__arc:nth-of-type(2) {
+  --leg: 0.3;
+}
+
+.route__arc:nth-of-type(3) {
+  --leg: 0.6;
+}
+
+.route__arc:nth-of-type(4) {
+  --leg: 0.9;
+}
+
+.route__arc:nth-of-type(5) {
+  --leg: 1.2;
+}
+
+.route__base {
+  stroke: var(--color-hairline-strong);
+}
+
+.route__node {
+  fill: var(--color-surface-1);
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+}
+
+.route__node:first-of-type {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.route__labels {
+  position: relative;
+  height: 1.4em;
+  font-size: max(0.625rem, 1.35cqi);
+}
+
+.route__labels span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.route__labels span:nth-child(1) {
+  left: 4%;
+}
+
+.route__labels span:nth-child(2) {
+  left: 23%;
+}
+
+.route__labels span:nth-child(3) {
+  left: 42%;
+}
+
+.route__labels span:nth-child(4) {
+  left: 59%;
+}
+
+.route__labels span:nth-child(5) {
+  left: 78%;
+}
+
+.route__labels span:nth-child(6) {
+  left: 96%;
+}
+
+/* ---------- the two studio cursors (drawn inside the specimen; the visitor's pointer is untouched) ---------- */
+
+.cursor {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transform: translate3d(calc(var(--zx) * 1%), calc(var(--zy) * 1%), 0);
+}
+
+.cursor--dad {
+  opacity: var(--v-dad);
+  transform: translate3d(calc(var(--dx) * 1%), calc(var(--dy) * 1%), 0);
+}
+
+.cursor svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: var(--color-ink);
+  stroke: var(--color-canvas);
+  stroke-width: 1;
+}
+
+.cursor__tag {
+  position: absolute;
+  top: 17px;
+  left: 9px;
+  padding: 0 7px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+}
+
+.cursor--dad svg {
+  fill: var(--accent);
+}
+
+.cursor--dad .cursor__tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- discrete states: sheet number, status word and address ---------- */
+
+.draft__track :is(.swap > *, .specimen__address > *) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.draft__track:not([data-beat]) :is(.swap > :nth-child(4), .specimen__address--live),
+.draft__track[data-beat='4'] :is(.swap > :nth-child(4), .specimen__address--live),
+.draft__track[data-beat='1'] :is(.swap > :nth-child(1), .specimen__address--draft),
+.draft__track[data-beat='2'] :is(.swap > :nth-child(2), .specimen__address--draft),
+.draft__track[data-beat='3'] :is(.swap > :nth-child(3), .specimen__address--draft) {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* The outgoing word leaves at once, so two never overlap; the incoming one fades in. */
+.draft__track[data-mode][data-beat='4'] :is(.swap > :nth-child(4), .specimen__address--live),
+.draft__track[data-mode][data-beat='1'] :is(.swap > :nth-child(1), .specimen__address--draft),
+.draft__track[data-mode][data-beat='2'] :is(.swap > :nth-child(2), .specimen__address--draft),
+.draft__track[data-mode][data-beat='3'] :is(.swap > :nth-child(3), .specimen__address--draft) {
+  transition: opacity var(--dur-ui-slow) var(--ease-out);
+}
+
+.draft__track:not([data-beat]) .lock__shackle,
+.draft__track[data-beat='4'] .lock__shackle {
+  transform: none;
+}
+
+.draft__track[data-mode][data-beat='4'] .lock__shackle {
+  transition: transform var(--dur-state) var(--ease-out);
+}
+
+/* ---------- switching in place (not pinned): each beat redraws with a transition ---------- */
+
+.draft__track[data-mode='switch']
+  :is(
+    .specimen__grid,
+    .specimen__grid line,
+    .wire,
+    .type,
+    .type__headline,
+    .type__deck,
+    .type__cta,
+    .plate,
+    .dim,
+    .panel,
+    .swatch,
+    .check__wait,
+    .check__value,
+    .check__tick path,
+    .dial__arc,
+    .dial__score,
+    .route__arc,
+    .settle > *
+  ) {
+  transition:
+    opacity var(--dur-state-slow) var(--ease-out),
+    transform var(--dur-state-slow) var(--ease-out),
+    clip-path var(--dur-state-slow) var(--ease-out),
+    stroke-dashoffset var(--dur-state-slow) var(--ease-out);
+}
+
+.draft__track[data-mode='switch'] .cursor {
+  transition:
+    transform var(--dur-reveal) var(--ease-out),
+    opacity var(--dur-state-slow) var(--ease-out);
+}
+
+.draft__track[data-mode='switch'] .check:nth-child(2) :is(.check__wait, .check__value, path) {
+  transition-delay: calc(2 * var(--stagger-carousel));
+}
+
+.draft__track[data-mode='switch'] .check:nth-child(3) :is(.check__wait, .check__value, path) {
+  transition-delay: calc(4 * var(--stagger-carousel));
+}
+
+.draft__track[data-mode='switch'] .check:nth-child(4) :is(.check__wait, .check__value, path) {
+  transition-delay: calc(6 * var(--stagger-carousel));
+}
+
+.draft__track[data-mode='scrub'] .cursor {
+  will-change: transform;
+}
+
+/* ---------- the four beats as a ledger ---------- */
+
+.beat__title {
+  margin: 0;
+}
+
+.beat__title button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: var(--tap-primary);
+  align-items: baseline;
+  gap: var(--space-3);
+  border: 0;
+  padding: var(--space-3) 0 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  text-align: left;
+}
+
+.beat__title button:disabled {
+  color: var(--color-ink);
+  cursor: default;
+}
+
+.beat__number {
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.beat__title button[aria-current='step'] .beat__number {
+  color: var(--accent);
+}
+
+.beat__short {
+  display: none;
+}
+
+.beat__note {
+  margin: 0;
+  border-bottom: var(--border-hairline);
+  padding-block: var(--space-1) var(--space-3);
+  color: var(--color-ink-secondary);
+  font-size: 0.9375rem;
+  line-height: var(--leading-body);
+}
+
+/* ---------- phones and tablets: four tabs over one note, no pin ---------- */
+
+@media (scripting: enabled) and (max-width: 63.99rem) {
+  .beats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--space-2);
+  }
+
+  .beat__title {
+    grid-row: 1;
+  }
+
+  .beat__title:nth-of-type(1) {
+    grid-column: 1;
+  }
+
+  .beat__title:nth-of-type(2) {
+    grid-column: 2;
+  }
+
+  .beat__title:nth-of-type(3) {
+    grid-column: 3;
+  }
+
+  .beat__title:nth-of-type(4) {
+    grid-column: 4;
+  }
+
+  .beat__title button {
+    height: 100%;
+    min-height: 3.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    border-top: 2px solid var(--color-hairline);
+    padding: var(--space-2) 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: var(--weight-ui);
+    line-height: 1.25;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .beat__title button:active {
+    transform: scale(0.985);
+  }
+
+  .beat__title button::before {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-ui-slow) var(--ease-out);
+  }
+
+  .beat__title button[aria-current='step']::before {
+    transform: scaleX(1);
+  }
+
+  .beat__full {
+    display: none;
+  }
+
+  .beat__short {
+    display: block;
+  }
+
+  /* All four notes share one cell, so the tallest sets the height and switching moves nothing. */
+  .beat__note {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    visibility: hidden;
+    border-top: var(--border-hairline);
+    border-bottom: 0;
+    padding-top: var(--space-4);
+    color: var(--color-ink);
+    opacity: 0;
+  }
+
+  .beat__note[data-active] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--dur-ui-slow) var(--ease-out);
+  }
+}
+
+/* ---------- wide screens ---------- */
+
+@media (min-width: 64rem) {
+  .draft__grid {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: center;
+    gap: var(--space-7);
+  }
+
+  .beat__note[data-active] {
+    color: var(--color-ink);
+  }
+
+  /* Unpinned, the whole sheet should still fit the window, so a beat never changes out of sight. */
+  .specimen {
+    max-width: max(35rem, calc((100vh - var(--header-h) - 8rem) * 1.5));
+  }
+}
+
+/* The pin. studio.js reads the computed position, so this query is the only place it is decided. */
+@media (min-width: 64rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .draft {
+    padding-bottom: var(--space-6);
+  }
+
+  .draft__track {
+    height: 280vh;
+  }
+
+  .draft__stage {
+    position: sticky;
+    top: var(--header-h);
+    display: flex;
+    height: calc(100vh - var(--header-h));
+    align-items: center;
+  }
+
+  /* Sized from the viewport height too, so the whole sheet always fits the pinned stage. */
+  .specimen {
+    max-width: calc((100vh - var(--header-h) - 10rem) * 1.5);
+  }
+
+  /* The scrub rail: how far through the four beats the scroll has travelled. */
+  .draft__rail {
+    position: absolute;
+    top: var(--space-3);
+    bottom: 0;
+    left: calc(-1 * var(--space-5));
+    display: block;
+    width: 1px;
+    background: var(--color-hairline);
+  }
+
+  .draft__rail span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -0.5px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(var(--p));
+    transform-origin: top;
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 48rem) {
+  .beat__title button {
+    min-height: var(--tap-min);
+    padding-top: var(--space-2);
+    font-size: var(--step-1);
+  }
+
+  .beat__note {
+    padding-bottom: var(--space-2);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+/* ---------- phone specimen: a portrait sheet on a 4-column grid ---------- */
+
+@media (max-width: 39.99rem) {
+  .draft__track {
+    --zx: 40;
+    --zy: 30;
+    --dx: 80;
+    --dy: 31;
+  }
+
+  .draft__track[data-beat='1'] {
+    --zx: 66;
+    --zy: 47;
+  }
+
+  .draft__track[data-beat='2'] {
+    --zx: 48;
+    --zy: 31;
+    --dx: 80;
+    --dy: 31;
+  }
+
+  .draft__track[data-beat='3'] {
+    --zx: 30;
+    --zy: 54;
+    --dx: 52;
+    --dy: 56;
+  }
+
+  .panel__head {
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .swap--end,
+  .settle {
+    justify-items: start;
+  }
+
+  .specimen__chrome {
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+    font-size: 0.625rem;
+  }
+
+  .specimen__canvas {
+    aspect-ratio: 4 / 5;
+  }
+
+  .grid--wide {
+    display: none;
+  }
+
+  .grid--compact {
+    display: inline;
+  }
+
+  .page {
+    inset: 0 0 31.5%;
+  }
+
+  .page__title {
+    top: 4%;
+    left: 6%;
+    width: 88%;
+    height: 53%;
+  }
+
+  /* Type holds its minimum sizes on a narrow sheet, so the block is set tighter to clear the plate. */
+  .type__headline {
+    margin-block: 2% 1%;
+    font-size: 8.6cqi;
+  }
+
+  .type__cta {
+    margin-top: 2.5%;
+    padding-block: 0.35em;
+  }
+
+  .page__plate {
+    inset: 61% 6% 21% 6%;
+  }
+
+  .plate {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 8%;
+  }
+
+  .plate__mark {
+    margin: 0;
+    font-size: 10cqi;
+  }
+
+  .page__ledger {
+    top: 81%;
+    left: 6%;
+    width: 88%;
+    height: 18.5%;
+  }
+
+  .dim--cols {
+    top: 0.5%;
+    right: 6%;
+    left: 6%;
+  }
+
+  .dim--measure {
+    top: 53%;
+    left: 6%;
+    width: 88%;
+  }
+
+  .dim--shift {
+    top: 5%;
+    bottom: 22%;
+    width: 5.5%;
+  }
+
+  .band {
+    inset: 69% 0 0;
+  }
+
+  .panel--sheet {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cell--tokens {
+    grid-column: 1 / -1;
+    border-top: var(--border-hairline);
+    border-left: 0;
+  }
+
+  .panel--gate {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .checks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 4cqi;
+  }
+
+  .route__arc,
+  .route__node {
+    stroke-width: 3;
+  }
+
+  .route__map--wide {
+    display: none !important;
+  }
+
+  .route__map--compact {
+    display: block !important;
+  }
+}
+
+/* The narrowest phones: the address and the status word need the sheet number's room. */
+@media (max-width: 22.49rem) {
+  .specimen__chrome {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .specimen__sheet {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { NAV, SITE } from '@/lib/site';
+import { CopyEmail } from './CopyEmail';
 
 const LINKS = [...NAV, { href: '/contact', label: 'Contact' }, { href: '/privacy', label: 'Privacy' }];
 
@@ -12,10 +13,11 @@ export function SiteFooter() {
             {SITE.studio} · {SITE.city}, {SITE.region}
           </p>
           <ul className="site-footer__list">
-            <li>
+            <li className="email-row">
               <a className="site-footer__link" href={`mailto:${SITE.email}`}>
                 {SITE.email}
               </a>
+              <CopyEmail />
             </li>
           </ul>
         </div>

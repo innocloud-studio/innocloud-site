@@ -32,6 +32,7 @@ export function SiteHeader() {
           </ul>
         </nav>
       </div>
+      <span className="site-header__progress" aria-hidden="true" />
     </header>
   );
 }

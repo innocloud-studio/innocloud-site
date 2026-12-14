@@ -11,11 +11,11 @@ import { fileURLToPath } from 'node:url';
 const ORIGIN = 'https://innocloud.com';
 const NOINDEX = 'X-Robots-Tag: noindex, nofollow';
 
-/** Keeps JSON-LD data blocks and our own /form.js; drops every other script and script preload. */
+/** Keeps JSON-LD data blocks and our own /form.js and /studio.js; drops every other script and script preload. */
 export function stripRuntime(html) {
   return html
     .replace(/<script\b([^>]*)>[\s\S]*?<\/script>/g, (tag, attrs) =>
-      /type="application\/ld\+json"/.test(attrs) || /\ssrc="\/form\.js"/.test(attrs) ? tag : '',
+      /type="application\/ld\+json"/.test(attrs) || /\ssrc="\/(form|studio)\.js"/.test(attrs) ? tag : '',
     )
     .replace(/<link\b[^>]*\b(?:rel="modulepreload"|as="script")[^>]*>/g, '');
 }
@@ -48,7 +48,7 @@ function assertNoClientComponents(root) {
     .flatMap((dir) => walk(path.join(root, dir)))
     .filter((file) => /\.[jt]sx?$/.test(file) && /^\s*['"]use client['"]/m.test(fs.readFileSync(file, 'utf8')));
   if (offenders.length) {
-    throw new Error(`This site ships no framework runtime. Move client behaviour to public/form.js:\n${offenders.join('\n')}`);
+    throw new Error(`This site ships no framework runtime. Move client behaviour to public/studio.js or public/form.js:\n${offenders.join('\n')}`);
   }
 }
 

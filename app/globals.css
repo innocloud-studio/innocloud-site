@@ -8,6 +8,7 @@
 }
 
 html {
+  scroll-padding-top: var(--header-h);
   text-size-adjust: 100%;
 }
 
@@ -212,7 +213,12 @@ main:focus {
   text-decoration: none;
   transition:
     background-color var(--dur-ui) var(--ease-out),
-    border-color var(--dur-ui) var(--ease-out);
+    border-color var(--dur-ui) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.button:active {
+  transform: scale(0.985);
 }
 
 .button--primary {
@@ -250,10 +256,42 @@ main:focus {
   color: var(--accent);
 }
 
+.text-link .icon,
+.button .icon {
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.text-link, .button):is(:hover, :focus-visible) .icon--arrow {
+    transform: translate3d(4px, 0, 0);
+  }
+
+  :is(.text-link, .button):is(:hover, :focus-visible) .icon:not(.icon--arrow) {
+    transform: translate3d(3px, -3px, 0);
+  }
+}
+
 /* ---------- header ---------- */
 
 .site-header {
+  position: sticky;
+  z-index: var(--z-header);
+  top: 0;
   border-bottom: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+}
+
+/* Reading progress along the header's bottom edge. motion.scroll.css drives it from the scroll. */
+.site-header__progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 .site-header__row {
@@ -451,6 +489,66 @@ main:focus {
   object-fit: cover;
 }
 
+/* The plate zooms inside its fixed frame; the image itself keeps the scroll settle. */
+.work-item__media {
+  position: relative;
+}
+
+.work-item__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--dur-state) var(--ease-out);
+}
+
+.work-item__media::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-ink);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-ui-slow) var(--ease-out);
+}
+
+.work-item:has(.work-item__link:focus-visible) .work-item__media::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-item__media picture {
+    transform: scale(1.018);
+  }
+
+  .work-item:has(.work-item__media:hover, .work-item__link:hover) .work-item__media::after {
+    opacity: 1;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.stack li {
+  border: 1px solid var(--color-hairline);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+/* Metrics, coordinates and step numbers line up. */
+.label,
+.step__number,
+.titleblock__value,
+.stack li {
+  font-variant-numeric: tabular-nums;
+}
+
 .work-item__name {
   margin-bottom: var(--space-3);
 }
@@ -635,10 +733,12 @@ main:focus {
   flex: none;
   content: '+' / '';
   font-family: var(--font-mono);
+  transition: transform var(--dur-ui-slow) var(--ease-out);
 }
 
+/* The same hairline cross, turned. */
 .faq__item[open] > .faq__question::after {
-  content: '−' / '';
+  transform: rotate(45deg);
 }
 
 .faq__answer {
@@ -941,12 +1041,28 @@ main:focus {
   html {
     scroll-behavior: smooth;
   }
+
+  .faq__item[open] > .faq__answer {
+    animation: answer var(--dur-ui-slow) var(--ease-out);
+  }
+}
+
+@keyframes answer {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    transition-delay: 0s !important;
     transition-duration: 0s !important;
+  }
+
+  .site-header__progress {
+    display: none;
   }
 }

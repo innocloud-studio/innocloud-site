@@ -1,7 +1,8 @@
 # Base headers for every static file. scripts/postbuild.mjs adds environment-specific rules, and
 # .github/workflows/preview.yml appends a noindex rule on PR builds (duplicate paths are merged).
 # /api/* replies are made by the Worker and set their own headers (worker/respond.ts).
-# script-src needs no 'unsafe-inline': the build strips the framework runtime, so only /form.js runs.
+# script-src needs no 'unsafe-inline': the build strips the framework runtime, so only /studio.js and
+# /form.js run, both from this origin.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
