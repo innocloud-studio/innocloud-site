@@ -6,7 +6,9 @@ export function Faq() {
       {FAQ.map((item) => (
         <details className="faq__item" key={item.q}>
           <summary className="faq__question">{item.q}</summary>
-          <p className="faq__answer">{item.a}</p>
+          <div className="faq__body">
+            <p className="faq__answer">{item.a}</p>
+          </div>
         </details>
       ))}
     </div>

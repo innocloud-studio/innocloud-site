@@ -113,7 +113,7 @@ test('the keyboard reaches the preview pill, which pans and returns', async ({ p
   const pill = frame(page).locator('.frame__toggle');
   await pill.focus();
   // Its name is what it shows, then whose preview it is.
-  await expect(pill).toHaveAccessibleName(/^Preview full page ?: Total Property Management$/);
+  await expect(pill).toHaveAccessibleName(/^Scroll preview ?: Total Property Management$/);
   await page.keyboard.press('Enter');
   await expect(frame(page)).toHaveAttribute('data-panning', 'down');
   await settle(page);
@@ -128,10 +128,10 @@ test('the keyboard reaches the preview pill, which pans and returns', async ({ p
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
-  test('a tap on the pill previews the full page, and a second returns to the top', async ({ page }) => {
+  test('a tap on the pill scrolls the preview, and a second returns to the top', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const pill = frame(page).locator('.frame__toggle');
-    await expect(pill).toContainText('Preview full page');
+    await expect(pill).toContainText('Scroll preview');
     await expect(pill.getByText('Hover to scroll')).toBeHidden();
     const box = (await pill.boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
@@ -143,7 +143,7 @@ test.describe('on a phone', () => {
     expect(panned).toMatchObject({ y: -panned.travel, rail: '1' });
 
     await pill.tap();
-    await expect(pill.getByText('Preview full page')).toBeVisible();
+    await expect(pill.getByText('Scroll preview')).toBeVisible();
     await settle(page);
     expect(await state(page)).toMatchObject(resting);
   });
@@ -222,7 +222,7 @@ test('under reduced motion nothing glides, and the pill jumps down and back', as
   await expect(frame(page).locator('.frame__rail')).toBeHidden();
 
   const pill = frame(page).locator('.frame__toggle');
-  await expect(pill.getByText('Preview full page')).toBeVisible();
+  await expect(pill.getByText('Scroll preview')).toBeVisible();
   await pill.click();
   const panned = await state(page);
   expect(panned.y).toBe(-panned.travel);

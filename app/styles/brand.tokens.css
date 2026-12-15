@@ -30,6 +30,9 @@
   --band-accent-ink: #fdf8f2;
   --band-accent-hover: #bd3c1d;
 
+  /* Behind the phone menu: the band's near-black, thinned, so it darkens in both schemes. */
+  --color-scrim: color-mix(in srgb, var(--band-canvas) 44%, transparent);
+
   /* The preview pan: a calm glide, started only once a pointer has rested. */
   --dur-pan: 6s;
   --delay-intent: 200ms;
@@ -63,5 +66,6 @@
     --color-card: #282520;
     /* Deeper than the dark page, so the band still reads as its own surface. */
     --band-canvas: #0c0c0b;
+    --color-scrim: color-mix(in srgb, var(--band-canvas) 66%, transparent);
   }
 }

@@ -38,9 +38,13 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 
 ### The drafting table
 
-The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. The two cursors are not scrubbed: each beat gives them one target in `app/stage.css`, and they glide to it. Without JavaScript the finished frame shows with all four steps.
+The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. The two cursors are not scrubbed: each beat gives them one target in `app/stage.css`, and they glide to it. Where the table does not pin (phones, tablets, short windows), it is not scrubbed either: it steps to the next beat as the page scrolls it past, with the whole sheet on screen at each change, and a tapped step holds until then. Reduced motion leaves it to the buttons. Without JavaScript the finished frame shows with all four steps.
 
 The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure again before changing them, and after any change that could move them.
+
+### The phone menu and the questions
+
+Both use the browser's own control: the menu is a `popover`, each question a `<details>`, so Escape, focus and open state need no script. The menu box stays rendered while closed (hidden by `visibility`) so it can be seen leaving, and the button under the list is its backdrop. The answers animate grid rows on `::details-content`, the site's one animation of layout; a browser without that pseudo-element, or a visitor who prefers reduced motion, gets the plain toggle.
 
 ### The preview windows
 

@@ -1,8 +1,9 @@
 import { NAV, SITE } from '@/lib/site';
 
 /**
- * The mobile menu is the native popover API: Escape, outside tap and focus order come from the
- * browser, with no script. On wide screens CSS shows the same list inline.
+ * The mobile menu is the native popover API: Escape, focus order and closing come from the browser,
+ * with no script. Its box fills the page below the header: the list is the panel, and the button under
+ * it is the backdrop. On wide screens CSS shows the same list inline.
  */
 export function SiteHeader() {
   return (
@@ -30,6 +31,14 @@ export function SiteHeader() {
               </a>
             </li>
           </ul>
+          <button
+            type="button"
+            className="site-nav__scrim"
+            popoverTarget="site-menu"
+            popoverTargetAction="hide"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
         </nav>
       </div>
       <span className="site-header__progress" aria-hidden="true" />

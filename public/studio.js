@@ -1,4 +1,5 @@
-// Studio choreography: the drafting table, the request-path tabs, the copy button and the preview pill.
+// Studio choreography: the drafting table, the request-path tabs, the copy button, the preview pill and
+// closing the phone menu from a link.
 // Progressive enhancement only. Without it the page shows the finished specimen, every step, both
 // request paths, no copy buttons and no pill (a mouse can still rest on a preview to scroll it). Loaded as a module, so it never blocks first paint.
 // The stylesheet decides whether the table pins; this file only reads that decision.
@@ -44,6 +45,21 @@ export const progressOf = (trackTop, trackHeight, stageHeight, pinTop) =>
   trackHeight > stageHeight ? clamp((pinTop - trackTop) / (trackHeight - stageHeight)) : 0;
 
 /**
+ * How far an unpinned specimen has traveled up the window, for beats that step as it passes. All three
+ * changes fall while nearly all of the sheet is on screen: they are spread from 85% of it showing at the
+ * foot to 15% of it under the header. A window shorter than the sheet still gets all four.
+ * @param {number} top
+ * @param {number} height
+ * @param {number} viewport
+ * @param {number} header
+ */
+export const passageOf = (top, height, viewport, header) => {
+  const to = header - height * 0.15;
+  const from = Math.max(viewport - height * 0.85, to + height * 0.3);
+  return clamp((from - top) / (from - to));
+};
+
+/**
  * Every scrubbed property of one frame. A pure function of scroll progress, so scrubbing reverses exactly.
  * The cursors are not scrubbed: app/stage.css gives them one target per beat and glides them there, so
  * they are never left part of the way when the scrolling stops.
@@ -79,13 +95,21 @@ export function stageVars(progress) {
   };
 }
 
-/** Pinned: scroll scrubs the table. Otherwise the four step buttons switch it in place. */
+/**
+ * Pinned: scroll scrubs the table. Otherwise it switches beats in place, by its four step buttons and,
+ * where motion is welcome, in whole steps as the page scrolls it past. Nothing is scrubbed or pinned then.
+ */
 function initStage(track) {
   const stage = track.querySelector('[data-scene-stage]');
+  const sheet = track.querySelector('.specimen');
+  const header = document.querySelector('.site-header');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const buttons = [...track.querySelectorAll('[data-beat-button]')];
   const notes = [...track.querySelectorAll('.beat__note')];
   let beat = 1;
   let scrub = false;
+  let follows = false;
+  let band = 0;
   let current = 0;
   let target = 0;
   let frame = 0;
@@ -131,7 +155,25 @@ function initStage(track) {
     frame = current === target ? 0 : requestAnimationFrame(tick);
   };
 
+  /**
+   * Takes the beat the scroll asks for, only when that changes, so a tapped beat holds until the page
+   * reaches another. Keyboard focus on a step pauses it: focusing may itself scroll the page.
+   */
+  const follow = () => {
+    frame = 0;
+    if (track.querySelector('[data-beat-button]:focus-visible')) return;
+    const { top, height } = sheet.getBoundingClientRect();
+    const next = beatAt(passageOf(top, height, innerHeight, header?.offsetHeight ?? 0));
+    if (next === band) return;
+    band = next;
+    mark(next);
+  };
+
   const onScroll = () => {
+    if (!scrub) {
+      frame ||= requestAnimationFrame(follow);
+      return;
+    }
     target = read();
     if (!frame) {
       last = performance.now();
@@ -150,7 +192,8 @@ function initStage(track) {
     ([entry]) => {
       if (entry.isIntersecting) addEventListener('scroll', onScroll, { passive: true });
       else removeEventListener('scroll', onScroll);
-      snap();
+      if (scrub) snap();
+      else follow();
     },
     { rootMargin: '25% 0px' },
   );
@@ -163,12 +206,13 @@ function initStage(track) {
     track.removeAttribute('style');
     delete track.dataset.mode;
     delete track.dataset.landed;
-    if (scrub) {
-      snap();
-      near.observe(track);
-    } else {
-      mark(beat);
-    }
+    follows = !scrub && !reduce.matches;
+    band = 0;
+    if (scrub) snap();
+    else if (follows) follow();
+    // Does nothing if the scroll just chose; otherwise the table keeps its beat and names it.
+    mark(beat);
+    if (scrub || follows) near.observe(track);
     // Two frames later, so arriving at the first beat is not itself animated.
     requestAnimationFrame(() => requestAnimationFrame(() => (track.dataset.mode = scrub ? 'scrub' : 'switch')));
   };
@@ -199,9 +243,16 @@ function initStage(track) {
     matchMedia(query).addEventListener('change', setMode);
   }
   addEventListener('resize', () => {
-    if (scrub) onScroll();
+    if (scrub || follows) onScroll();
   });
   setMode();
+}
+
+/** The popover does the opening and closing. This closes it as a link is followed, so Back never finds it open. */
+function initMenu(menu) {
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover();
+  });
 }
 
 /** Two tabs over two panels that share one grid cell, so switching moves nothing else. */
@@ -257,7 +308,7 @@ function initCopy(buttons) {
 }
 
 /**
- * The full-page previews. A mouse or pen over a window glides it down; the pill takes it down or puts it
+ * The scroll previews. A mouse or pen over a window glides it down; the pill takes it down or puts it
  * back, for a click, a finger or the keyboard. This only sets attributes; app/globals.css does the moving.
  * The pointer is read from each event, because a touchscreen laptop answers media queries as a touch
  * device while its trackpad is in use.
@@ -314,6 +365,8 @@ if (typeof document !== 'undefined') {
   document.querySelectorAll('[data-paths]').forEach(initPaths);
   initCopy(document.querySelectorAll('[data-copy]'));
   initPreviews(document.querySelectorAll('.frame'));
+  const menu = document.querySelector('#site-menu');
+  if (menu) initMenu(menu);
   const bar = document.querySelector('.site-header__progress');
   if (bar) initProgress(bar);
 }

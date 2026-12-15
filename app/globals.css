@@ -377,17 +377,59 @@ main:focus {
   color: var(--color-ink-secondary);
 }
 
-/* Small screens: a popover sheet filling the page below the header. Do not set `display` here or
-   the closed menu would show. */
+/*
+ * Small screens: a popover that fills the page below the header. The list is its panel; the rest is the
+ * backdrop. It stays rendered while closed, hidden by visibility, so that leaving can be seen: a box
+ * that goes to display: none cannot fade in every browser. Closing is quicker than opening.
+ */
 .site-nav {
+  display: flex;
+  flex-direction: column;
   inset: var(--header-h) 0 0;
+  z-index: 1;
   width: 100%;
   height: auto;
   margin: 0;
   border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-ink);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    visibility var(--dur-ui) var(--ease-out);
+}
+
+/* Visible at once, so that focus can move in on the same keystroke. */
+.site-nav:popover-open {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--dur-ui-slow) var(--ease-out);
+}
+
+.site-nav__list {
+  flex: none;
+  margin: 0;
+  border-bottom: 1px solid var(--color-hairline);
   padding: var(--space-2) var(--grid-margin) var(--space-5);
   background: var(--color-canvas);
-  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  transform: translate3d(0, calc(-1 * var(--space-4)), 0);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.site-nav:popover-open .site-nav__list {
+  transform: translate3d(0, 0, 0);
+  transition-duration: var(--dur-ui-slow);
+}
+
+.site-nav__scrim {
+  flex: 1 0 var(--tap-primary);
+  border: 0;
+  padding: 0;
+  background: var(--color-scrim);
+  cursor: default;
 }
 
 .site-nav__list li + li {
@@ -428,17 +470,29 @@ main:focus {
   .site-nav {
     position: static;
     display: block;
+    z-index: auto;
     width: auto;
     overflow: visible;
-    border: 0;
-    padding: 0;
     background: none;
+    visibility: visible;
+    opacity: 1;
+    transition: none;
+  }
+
+  .site-nav__scrim {
+    display: none;
   }
 
   .site-nav__list {
     display: flex;
     align-items: center;
     gap: var(--space-6);
+    border: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    transition: none;
   }
 
   .site-nav__list li + li {
@@ -1102,6 +1156,50 @@ main:focus {
   padding-bottom: var(--space-3);
 }
 
+/* The one child of the answer's grid row. Its row can reach zero only if it has no padding of its own. */
+.faq__body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * The answer opens and closes on the native <details>, so state, keyboard and find-in-page stay the
+ * browser's. This is the site's one animation of layout (grid rows): it runs only on a press. Without
+ * ::details-content, or with reduced motion, it toggles as the browser does.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .faq__item::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--dur-state) var(--ease-out),
+      opacity var(--dur-state) var(--ease-out),
+      content-visibility var(--dur-state) var(--ease-out) allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  /* Safari drops content-visibility at once on the way shut; visibility waits for the transition. */
+  @supports not (interpolate-size: allow-keywords) {
+    .faq__item::details-content {
+      content-visibility: visible;
+      visibility: hidden;
+      transition:
+        grid-template-rows var(--dur-state) var(--ease-out),
+        opacity var(--dur-state) var(--ease-out),
+        visibility var(--dur-state) var(--ease-out);
+    }
+
+    .faq__item[open]::details-content {
+      visibility: visible;
+    }
+  }
+}
+
 .principles__row {
   display: grid;
   gap: var(--space-2) var(--grid-gutter);
@@ -1408,17 +1506,6 @@ main:focus {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-  }
-
-  .faq__item[open] > .faq__answer {
-    animation: answer var(--dur-ui-slow) var(--ease-out);
-  }
-}
-
-@keyframes answer {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0);
   }
 }
 

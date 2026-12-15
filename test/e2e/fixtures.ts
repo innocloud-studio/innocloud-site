@@ -1,4 +1,4 @@
-import { test as base, type BrowserContext } from '@playwright/test';
+import { test as base, type BrowserContext, type Page } from '@playwright/test';
 
 export { expect, type Page } from '@playwright/test';
 
@@ -12,6 +12,18 @@ export async function stubAnalytics(context: BrowserContext) {
   await context.route('https://static.cloudflareinsights.com/**', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: 'window.analyticsStubRan = true;' }),
   );
+}
+
+/**
+ * Slows the browser's animation clock, so a test reading the middle of a transition does not race it on
+ * a busy machine. Returns a way to set the rate back.
+ */
+export async function slowAnimations(page: Page, playbackRate = 0.05) {
+  const clock = await page.context().newCDPSession(page);
+  await clock.send('Animation.enable');
+  const rate = (next: number) => clock.send('Animation.setPlaybackRate', { playbackRate: next });
+  await rate(playbackRate);
+  return rate;
 }
 
 export const test = base.extend({

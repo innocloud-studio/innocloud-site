@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { SETTLED, beatAt, ease, progressOf, stageVars } from '../../public/studio.js';
+import { SETTLED, beatAt, ease, passageOf, progressOf, stageVars } from '../../public/studio.js';
 
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -21,6 +21,20 @@ describe('drafting table choreography', () => {
     expect(progressOf(72, 2240, 728, 72)).toBe(0);
     expect(progressOf(72 - 756, 2240, 728, 72)).toBeCloseTo(0.5, 5);
     expect(progressOf(-5000, 2240, 728, 72)).toBe(1);
+  });
+
+  it('steps an unpinned table through all four beats as the sheet passes, each change while it is on screen', () => {
+    // Measured [window, header, sheet]: a small phone, two common phones, a tablet, a short laptop window
+    // and a phone on its side, where the sheet is taller than the window.
+    for (const [window, header, sheet, seen] of [[568, 65, 472, 0.9], [812, 65, 541, 1], [932, 65, 606, 1], [1024, 73, 574, 1], [600, 73, 497, 0.9], [375, 73, 602, 0.4]] as const) {
+      const changes: [number, number][] = [];
+      for (let top = window; top > -sheet; top -= 1) {
+        const beat = beatAt(passageOf(top, sheet, window, header));
+        if (beat !== changes.at(-1)?.[0]) changes.push([beat, (Math.min(window, top + sheet) - Math.max(header, top)) / sheet]);
+      }
+      expect(changes.map(([beat]) => beat), `${window}px window`).toEqual([1, 2, 3, 4]);
+      for (const [beat, shown] of changes.slice(1)) expect(shown, `beat ${beat} in a ${window}px window`).toBeGreaterThanOrEqual(seen);
+    }
   });
 
   it('eases like the studio out curve: fast start, long settle', () => {

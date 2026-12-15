@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, stubAnalytics, test, type Page } from './fixtures';
+import { expect, slowAnimations, stubAnalytics, test, type Page } from './fixtures';
 
 const EMAIL = 'zeke@innocloud.com';
 const ROUTES = ['/', '/work', '/services', '/about', '/contact', '/privacy'];
@@ -139,6 +139,112 @@ test.describe('drafting table on a phone', () => {
     const box = await beatButton(page, BEATS[0]!).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.width).toBeGreaterThanOrEqual(44);
+  });
+});
+
+/** Frames for a scroll to be read, and for what it changed to be styled. */
+const frames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+
+/** Puts the top of the specimen `top` pixels down the window. */
+async function sheetAt(page: Page, top: number) {
+  await page.evaluate((top) => scrollTo({ top: document.querySelector('.specimen')!.getBoundingClientRect().top + scrollY - top, behavior: 'instant' }), top);
+  await frames(page);
+}
+
+/** Every change of beat as the specimen travels up the window, with how much of it was on screen then. */
+function walk(page: Page, direction: 'down' | 'up') {
+  return page.evaluate(async (direction) => {
+    const el = document.querySelector<HTMLElement>('[data-scene="drafting-table"]')!;
+    const sheet = el.querySelector('.specimen')!;
+    const header = document.querySelector('.site-header')!.getBoundingClientRect().height;
+    const frame = () => new Promise(requestAnimationFrame);
+    const tops: number[] = [];
+    for (let top = innerHeight; top > -sheet.getBoundingClientRect().height / 2; top -= 8) tops.push(top);
+    if (direction === 'up') tops.reverse();
+    const changes: { beat: string; shown: number }[] = [];
+    for (const top of tops) {
+      scrollTo({ top: sheet.getBoundingClientRect().top + scrollY - top, behavior: 'instant' });
+      await frame();
+      await frame();
+      await frame();
+      const beat = el.dataset.beat!;
+      if (beat === changes.at(-1)?.beat) continue;
+      const box = sheet.getBoundingClientRect();
+      changes.push({ beat, shown: (Math.min(innerHeight, box.bottom) - Math.max(header, box.top)) / box.height });
+    }
+    return changes;
+  }, direction);
+}
+
+test.describe('scrolling the drafting table on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  const zeke = (page: Page) => track(page).locator('.cursor--zeke');
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(track(page)).toHaveAttribute('data-mode', 'switch');
+  });
+
+  test('walks the four beats down and back, each with the sheet on screen', async ({ page }) => {
+    const down = await walk(page, 'down');
+    expect(down.map((c) => c.beat)).toEqual(['1', '2', '3', '4']);
+    for (const change of down.slice(1)) expect(change.shown, `beat ${change.beat}`).toBeGreaterThanOrEqual(0.95);
+    expect((await walk(page, 'up')).map((c) => c.beat)).toEqual(['4', '3', '2', '1']);
+  });
+
+  test('glides the cursors to the new beat and clicks, moving nothing else', async ({ page }) => {
+    const layout = async () => ({
+      height: await specimen(page).evaluate((el) => el.getBoundingClientRect().height),
+      after: await page.locator('#faq').evaluate((el) => el.getBoundingClientRect().top + scrollY),
+    });
+    await sheetAt(page, 360);
+    await expect(track(page)).toHaveAttribute('data-beat', '1');
+    const before = await layout();
+    const places = new Set([await zeke(page).evaluate((el) => getComputedStyle(el).transform)]);
+    const rate = await slowAnimations(page);
+    for (const [top, beat] of [[215, '2'], [120, '3'], [40, '4']] as const) {
+      await rate(0.05);
+      await sheetAt(page, top);
+      await expect(track(page)).toHaveAttribute('data-beat', beat);
+      expect(await zeke(page).evaluate((el) => el.getAnimations().map((a) => (a as CSSTransition).transitionProperty))).toContain('transform');
+      await expect(track(page)).toHaveAttribute('data-landed', beat);
+      expect(await zeke(page).locator('svg').evaluate((el) => getComputedStyle(el).animationName)).toBe('press');
+      await rate(1);
+      await page.waitForTimeout(1300);
+      places.add(await zeke(page).evaluate((el) => getComputedStyle(el).transform));
+      expect(await collisions(page), `beat ${beat}`).toEqual([]);
+      expect(await layout()).toEqual(before);
+      expect(await overflow(page)).toBe(0);
+    }
+    expect(places.size).toBe(4);
+  });
+
+  // With the sheet 150px down, the four steps under it are on screen too, so pressing one scrolls nothing.
+  test('keeps a tapped beat until the scroll reaches another', async ({ page }) => {
+    await sheetAt(page, 150);
+    await expect(track(page)).toHaveAttribute('data-beat', '3');
+    await beatButton(page, BEATS[0]!).tap();
+    await expect(track(page)).toHaveAttribute('data-beat', '1');
+    await sheetAt(page, 120);
+    await expect(track(page)).toHaveAttribute('data-beat', '1');
+    await sheetAt(page, 215);
+    await expect(track(page)).toHaveAttribute('data-beat', '2');
+  });
+
+  test('leaves a keyboard choice alone while the step has focus', async ({ page }) => {
+    await sheetAt(page, 150);
+    await beatButton(page, BEATS[1]!).focus();
+    await page.keyboard.press('End');
+    await expect(track(page)).toHaveAttribute('data-beat', '4');
+    await sheetAt(page, 215);
+    await expect(track(page)).toHaveAttribute('data-beat', '4');
+  });
+
+  test('does not follow the scroll under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await frames(page);
+    expect((await walk(page, 'down')).map((c) => c.beat)).toEqual(['1']);
   });
 });
 

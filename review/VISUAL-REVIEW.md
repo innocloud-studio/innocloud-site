@@ -7,6 +7,19 @@ Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.
 
 The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
 
+## Pass 6 — menu, questions and the drafting table on phones (2026-12-14)
+
+Asked for by the studio. Captured at 375x812 in Chromium (light and dark) and WebKit (iPhone 13 profile), against the local production build; the wide header was compared byte for byte with the previous deploy at 768 and 1280.
+
+| # | Was | Now | Checked on |
+|---|---|---|---|
+| Q35 | the pill said "Preview full page", though a capture is a tall highlight, not the whole page | "Scroll preview"; "Back to top" once down | phone pill |
+| Q36 | on phones the beats changed only on a tap, so the cursors rarely moved | the table steps through its beats as the page scrolls it past | four beats in both engines, cursor overlap test |
+| Q37 | the phone menu popped in over the whole page | the list slides from under the header and the page dims behind it | open menu, light and dark |
+| Q38 | answers snapped open and shut | they open and close over 300ms | first answer in both engines, frame by frame |
+
+Noted, not changed: beats on a phone are discrete steps, not a scrub and not pinned, so AD-06's still layout below 768px holds for layout though the beat now follows the scroll. Q38 animates grid rows, which R-BAN-08 forbids; the studio asked for it, and it runs only on a press.
+
 ## Pass 5 — preview on touchscreen laptops (2026-12-14)
 
 Reported on a real Chromebook: resting the trackpad pointer on a preview did nothing. The pan was gated on `(hover: hover) and (pointer: fine)`, which is false there. Captured in emulation at 1366x768 (Chromium as a laptop and as a touch-first hybrid, reduced motion, WebKit); not re-captured on the Chromebook.

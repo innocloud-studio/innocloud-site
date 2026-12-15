@@ -50,7 +50,7 @@ describe('the showcase', () => {
   });
 });
 
-describe('full-page preview images', () => {
+describe('preview captures', () => {
   it('commits AVIF and WebP at both widths for every build, and nothing else', () => {
     const expected = PROJECTS.flatMap(({ slug }) =>
       SHOT_WIDTHS.flatMap((width) => [`${slug}-${width}.avif`, `${slug}-${width}.webp`]),

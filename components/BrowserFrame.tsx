@@ -69,7 +69,7 @@ export function BrowserFrame({ project, eager }: { project: Project; eager: bool
           <span className="frame__pill">
             <ScrollWheel />
             <span className="frame__label frame__label--hover">Hover to scroll</span>
-            <span className="frame__label frame__label--open">Preview full page</span>
+            <span className="frame__label frame__label--open">Scroll preview</span>
             <span className="frame__label frame__label--close">Back to top</span>
             <span className="visually-hidden">: {name}</span>
             <UpDown />
