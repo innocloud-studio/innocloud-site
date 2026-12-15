@@ -1,7 +1,26 @@
+# Base headers for every static file. scripts/postbuild.mjs adds environment-specific rules, and
+# .github/workflows/preview.yml appends a noindex rule on PR builds (duplicate paths are merged).
+# /api/* replies are made by the Worker and set their own headers (worker/respond.ts).
+# script-src needs no 'unsafe-inline': the build strips the framework runtime. The pages run /studio.js
+# and /form.js from this origin, plus two scripts from Cloudflare: Web Analytics on production builds
+# (static.cloudflareinsights.com, reporting to cloudflareinsights.com) and Turnstile on the contact form.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/work/*
+  Cache-Control: public, max-age=604800
+
+# Cloudflare's default hostname and the innocloud.net sandbox are never indexed, however the build ran.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:sub.innocloud.net/*
+  X-Robots-Tag: noindex, nofollow

@@ -1,28 +1,42 @@
 {
-  // InnoCloud Golden Starter — Cloudflare Workers Static Assets
-  // Pure static sites require zero Worker JS; uncomment `main` + `assets.binding`
-  // below only when enabling the optional /api/contact form Worker in src/worker.ts.
+  // innocloud.com: Cloudflare Workers Static Assets.
+  // Pages are static files served without running code; the Worker runs only for /api/*.
   "name": "innocloud-site",
   "compatibility_date": "2026-12-01",
-  // "main": "src/worker.ts",
+  "main": "src/worker.ts",
   "assets": {
-    "directory": "./public",
+    "directory": "./out",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-    // "binding": "ASSETS"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
+  // The GitHub workflows call `wrangler deploy` without a build step, so Wrangler builds out/ here.
+  // Plain `wrangler dev` and `--env preview` build a noindex site; only `--env production` is indexable.
+  "build": {
+    "command": "node scripts/cf-build.mjs preview",
+    "watch_dir": ["app", "components", "content", "lib", "public"]
+  },
+  // Per-colo limit on form submissions, on top of the Worker's own in-memory window.
+  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   "env": {
     // Account B (Zeke's Studio Sandbox — innocloud.net)
     "preview": {
       "name": "innocloud-preview",
-      "workers_dev": true
+      "workers_dev": true,
+      "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
       // Optional custom preview route in Account B:
       // "routes": [{ "pattern": "preview.innocloud.net/*", "zone_name": "innocloud.net" }]
     },
     // Account A (Production — deployed ONLY via GitHub Actions `production` environment)
     "production": {
       "name": "innocloud-web",
-      "workers_dev": false
+      "workers_dev": false,
+      "build": {
+        "command": "node scripts/cf-build.mjs production",
+        "watch_dir": ["app", "components", "content", "lib", "public"]
+      },
+      "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
       // Custom Domains (innocloud.com, www.innocloud.com) are attached once in Cloudflare Account A.
     }
   }

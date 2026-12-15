@@ -1,87 +1,111 @@
-// Progressive enhancement: sync ARIA error states with native :user-invalid
-// and submit inquiries cleanly to /api/contact when the Worker endpoint is enabled.
+// Progressive enhancement for the project inquiry form. (public/studio.js is the other script of our own.)
+// Without it the form still posts to /api/contact, and the Worker redirects back to
+// /contact#sent, #not-sent or #invalid.
 const form = document.querySelector('#contact-form');
-const statusEl = document.querySelector('#form-status');
 
 if (form) {
-  const linkError = (el, shown) => {
-    const errorId = el.dataset.error;
-    if (!errorId) return;
-    const ids = (el.getAttribute('aria-describedby') || '')
-      .split(/\s+/)
-      .filter((id) => id && id !== errorId);
-    if (shown) ids.push(errorId);
-    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+  const status = document.querySelector('#form-status');
+  const fallback = document.querySelector('#form-fallback');
+  const mailto = document.querySelector('#form-mailto');
+  const button = form.querySelector('button[type="submit"]');
+  const slot = form.querySelector('.turnstile-slot');
+  const fields = [...form.querySelectorAll('#name, #email, #business, #projectType, #message')];
+  const address = mailto.getAttribute('href').slice('mailto:'.length);
+  // The same shape the Worker accepts; the browser's own email check allows "a@b".
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  form.noValidate = true;
+
+  const isValid = (el) => {
+    const value = el.value.trim();
+    if (el.required && value.length < Math.max(el.minLength, 1)) return false;
+    if (el.type === 'email') return EMAIL.test(value);
+    return true;
+  };
+
+  const mark = (el, invalid) => {
+    const error = document.getElementById(`${el.id}-error`);
+    if (!error) return;
+    el.setAttribute('aria-invalid', String(invalid));
+    if (invalid) el.setAttribute('aria-describedby', error.id);
     else el.removeAttribute('aria-describedby');
   };
 
-  const announcer = document.createElement('div');
-  announcer.setAttribute('aria-live', 'polite');
-  announcer.classList.add('visually-hidden');
-  document.body.append(announcer);
-  let announceTimer;
+  form.addEventListener('focusout', (event) => {
+    const el = event.target;
+    if (fields.includes(el) && el.value !== '') mark(el, !isValid(el));
+  });
 
-  const syncAria = (el, announce = false) => {
-    if (!el?.matches?.('input, select, textarea')) return;
-    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
-    const invalid = supportsUserInvalid
-      ? el.matches(':user-invalid')
-      : el.classList.contains('user-invalid-fallback');
+  form.addEventListener('input', (event) => {
+    const el = event.target;
+    if (el.getAttribute('aria-invalid') === 'true' && isValid(el)) mark(el, false);
+  });
 
-    el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
-    linkError(el, invalid);
+  // Turnstile is third-party script, so it waits until someone actually starts the form.
+  if (slot) {
+    form.addEventListener(
+      'focusin',
+      () => {
+        window.onTurnstileLoad = () => window.turnstile.render(slot, { sitekey: slot.dataset.sitekey });
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+        script.async = true;
+        document.head.append(script);
+      },
+      { once: true },
+    );
+  }
 
-    if (invalid && announce && el.dataset.error) {
-      const errNode = document.getElementById(el.dataset.error);
-      if (errNode) {
-        clearTimeout(announceTimer);
-        announcer.textContent = '';
-        announceTimer = setTimeout(() => {
-          announcer.textContent = errNode.textContent.trim();
-        }, 400);
-      }
-    }
+  /** Keeps what the person typed: a ready-made email they can send themselves. */
+  const offerEmail = (data) => {
+    const type = form.querySelector('#projectType').selectedOptions[0].textContent;
+    const lines = [data.message, '', `Name: ${data.name}`, `Email: ${data.email}`];
+    if (data.business) lines.push(`Organization / website: ${data.business}`);
+    lines.push(`Project type: ${type}`);
+    const subject = `Project inquiry from ${data.name}`;
+    mailto.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    fallback.hidden = false;
   };
 
-  form.querySelectorAll('input, select, textarea').forEach((el) => {
-    el.setAttribute('aria-invalid', 'false');
-  });
-
-  form.addEventListener('blur', (e) => syncAria(e.target, true), true);
-  form.addEventListener('input', (e) => {
-    if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form.checkValidity()) {
-      const firstInvalid = form.querySelector(':invalid');
-      form.querySelectorAll('input, select, textarea').forEach((el) => {
-        if (!el.validity.valid) el.classList.add('user-invalid-fallback');
-        syncAria(el);
-      });
-      if (firstInvalid) firstInvalid.focus();
-      if (statusEl) statusEl.textContent = 'Please fix the highlighted fields above.';
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const invalid = fields.filter((el) => !isValid(el));
+    fields.forEach((el) => mark(el, invalid.includes(el)));
+    if (invalid.length > 0) {
+      invalid[0].focus();
+      status.textContent = 'Please fix the highlighted fields.';
       return;
     }
 
-    if (statusEl) statusEl.textContent = 'Sending your inquiry...';
-    const payload = Object.fromEntries(new FormData(form).entries());
-
+    const data = Object.fromEntries(new FormData(form));
+    button.disabled = true;
+    fallback.hidden = true;
+    status.textContent = 'Sending your inquiry…';
     try {
-      const res = await fetch(form.action, {
+      const response = await fetch(form.getAttribute('action'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      form.reset();
-      if (statusEl) statusEl.textContent = 'Thanks! Your message has been sent.';
-    } catch {
-      if (statusEl) {
-        statusEl.textContent =
-          'Contact endpoint is not enabled yet. Email zeke@innocloud.com directly in the meantime.';
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.ok) {
+        form.reset();
+        status.textContent = `Thanks. Your message is on its way to ${address}.`;
+      } else {
+        for (const name of result.fields ?? []) {
+          const el = form.querySelector(`#${CSS.escape(name)}`);
+          if (el) mark(el, true);
+        }
+        status.textContent = result.message ?? `Your message was not sent. Please email ${address}.`;
+        offerEmail(data);
       }
+    } catch {
+      status.textContent = `Your message was not sent. Check your connection, or email ${address}.`;
+      offerEmail(data);
+    } finally {
+      button.disabled = false;
+      // A Turnstile token works once.
+      window.turnstile?.reset();
     }
   });
 }

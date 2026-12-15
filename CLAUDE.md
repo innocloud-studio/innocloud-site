@@ -12,6 +12,6 @@ You are working inside an **InnoCloud Studio** website repository managed via Gi
 ## Daily Workflow
 1. `git switch main && git pull`
 2. `git switch -c feat/<change>`
-3. Edit files in `public/` (and `src/worker.ts` only if modifying `/api/contact`).
+3. Edit pages in `app/`, `components/` and `lib/` (and `worker/` only if modifying `/api/contact`).
 4. Run `npm run check` (must exit `0`) and test locally with `npm run dev`.
 5. Commit cleanly and run `gh pr create --fill` to generate a live `innocloud.net` preview link for review.

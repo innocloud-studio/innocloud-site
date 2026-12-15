@@ -11,4 +11,4 @@ You are working inside an **InnoCloud Studio** website repository managed via Gi
 
 ## Verification Before Every PR
 - Run `npm run check` and confirm zero errors.
-- Confirm accessible semantic HTML, responsive layout, and dark/light `color-scheme` support in `public/index.html` and `public/styles.css`.
+- Confirm accessible semantic HTML, responsive layout, and dark/light `color-scheme` support in `app/` (colors: `app/styles/brand.tokens.css`).

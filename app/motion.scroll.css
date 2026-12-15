@@ -1,0 +1,47 @@
+/*
+ * Scroll-driven motion that needs no script: the header hairline tracks reading progress, and each
+ * section draws a short ink tick on its top rule. Transform only, so nothing shifts. Browsers
+ * without scroll timelines show the ticks at rest; studio.js covers the header hairline for them.
+ */
+.section:not(.section--flush) {
+  position: relative;
+}
+
+.section:not(.section--flush)::before {
+  position: absolute;
+  top: -1px;
+  left: max(var(--grid-margin), calc((100% - var(--container-wide)) / 2));
+  width: var(--space-8);
+  height: 1px;
+  background: var(--color-ink);
+  content: '';
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section:not(.section--flush)::before {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 30%;
+    }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header__progress {
+      animation: draw linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}

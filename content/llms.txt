@@ -1,0 +1,16 @@
+# InnoCloud
+
+> InnoCloud Web Studio is a father-and-son web studio in Pittsburgh, PA. It designs and engineers static websites served from Cloudflare's global edge, on domains the client owns.
+
+Contact: zeke@innocloud.com
+
+## Services
+- Custom Build: architecture, design, static and edge engineering, accessibility, search basics and structured data. Custom-scoped after a discovery call.
+- Managed Hosting & Care: edge hosting, security headers, content and feature updates, direct support. Custom-scoped after a discovery call.
+
+## Pages
+- [Work](https://innocloud.com/work): four website previews (Total Property Management, Boaz Fishing Co., Mariam Kaldas, St. Mary & St. George Coptic Orthodox Church) and what was engineered for each
+- [Services](https://innocloud.com/services): engagement models and process
+- [About](https://innocloud.com/about): the studio
+- [Contact](https://innocloud.com/contact): project inquiry form and email
+- [Privacy](https://innocloud.com/privacy): what the inquiry form collects

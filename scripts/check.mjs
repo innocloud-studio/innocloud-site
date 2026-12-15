@@ -58,13 +58,19 @@ function stripJsoncComments(text) {
 const requiredFiles = [
   'package.json',
   'wrangler.jsonc',
-  'public/index.html',
-  'public/404.html',
-  'public/styles.css',
+  'app/layout.tsx',
+  'app/page.tsx',
+  'app/not-found.tsx',
+  'app/contact/page.tsx',
   'public/form.js',
   'public/_headers',
   'public/robots.txt',
   'src/worker.ts',
+  'worker/contact.ts',
+  'worker/mailer.ts',
+  'scripts/cf-build.mjs',
+  'scripts/postbuild.mjs',
+  '.env.example',
   '.claude/settings.json',
   '.github/workflows/preview.yml',
   '.github/workflows/production.yml',
@@ -125,17 +131,19 @@ if (contents['.github/workflows/preview.yml']) {
   }
 }
 
-// 4. HTML baseline meta & accessibility checks
-if (contents['public/index.html']) {
-  const html = contents['public/index.html'];
-  for (const snippet of [
-    '<meta name="color-scheme"',
-    '<meta name="viewport"',
-    '<meta name="description"',
-    '<title>',
+// 4. HTML baseline meta & accessibility checks. Pages are generated from app/layout.tsx, and CI
+// runs this before anything is installed or built, so the source is what gets checked.
+if (contents['app/layout.tsx']) {
+  const layout = contents['app/layout.tsx'];
+  for (const [label, snippet] of [
+    ['color-scheme', "colorScheme: 'light dark'"],
+    ['viewport', "width: 'device-width'"],
+    ['description', 'description: DESCRIPTION'],
+    ['title', 'title:'],
+    ['document language', '<html lang="en"'],
   ]) {
-    if (!html.includes(snippet)) {
-      errors.push(`public/index.html is missing required tag: ${snippet}`);
+    if (!layout.includes(snippet)) {
+      errors.push(`app/layout.tsx is missing the ${label} setting: ${snippet}`);
     }
   }
 }
@@ -152,7 +160,8 @@ const secretPatterns = [
 function walk(dir) {
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '.wrangler') continue;
+    // Dependencies and build output: none of it is committed.
+    if (['node_modules', '.git', '.wrangler', '.next', 'out', 'test-results', 'playwright-report', 'screens'].includes(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) results.push(...walk(full));
     else results.push(full);

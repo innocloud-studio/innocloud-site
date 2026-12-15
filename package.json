@@ -1,15 +1,48 @@
 {
-  "name": "innocloud-starter",
+  "name": "innocloud-site",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "InnoCloud Golden Starter template for Cloudflare Workers Static Assets with GitHub PR previews and AI agent guardrails",
+  "description": "innocloud.com: InnoCloud studio site. Static Next.js export on Cloudflare Workers Static Assets.",
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
     "check": "node scripts/check.mjs",
     "dev": "npx wrangler dev",
-    "deploy:preview": "npx wrangler deploy --env preview"
+    "deploy:preview": "npx wrangler deploy --env preview",
+    "build": "next build && node scripts/postbuild.mjs",
+    "build:preview": "NEXT_PUBLIC_SITE_ENV=preview npm run build",
+    "build:production": "NEXT_PUBLIC_SITE_ENV=production npm run build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "capture:work": "node scripts/capture-work.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/libre-caslon-display": "5.3.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "playwright-core": "1.63.0",
+    "sharp": "0.35.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }
