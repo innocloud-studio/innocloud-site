@@ -2,7 +2,7 @@
 // Turns Next's export in out/ into the shipped site:
 //   1. removes the framework runtime (every page is a server component, so nothing hydrates),
 //   2. applies the environment's indexing rules,
-//   3. writes robots.txt, and for production sitemap.xml and llms.txt.
+//   3. writes robots.txt, and for production sitemap.xml and llms.txt, and keeps the IndexNow key file.
 // NEXT_PUBLIC_SITE_ENV=production is the only value that produces an indexable site.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const ORIGIN = 'https://innocloud.com';
 const NOINDEX = 'X-Robots-Tag: noindex, nofollow';
+/** Same shape scripts/ping-indexnow.mjs looks for in public/. */
+const INDEXNOW_KEY_FILE = /^[a-f0-9]{32}\.txt$/;
 
 /**
  * Keeps JSON-LD data blocks, our own /form.js and /studio.js, and the Cloudflare Web Analytics beacon;
@@ -72,7 +74,10 @@ export function postbuild(root, env) {
   for (const file of walk(out)) {
     const rel = path.relative(out, file).split(path.sep).join('/');
     // Router payloads and client chunks: nothing references them once the runtime is stripped.
-    const isPayload = rel.endsWith('.txt') && rel !== 'robots.txt' && rel !== 'llms.txt';
+    // The root-level IndexNow key file (public/<32 hex>.txt) is not a payload: search engines fetch it to verify
+    // ownership, so production keeps it. `rel` has no slash at the root, which keeps nested look-alikes out.
+    const isIndexNowKey = production && INDEXNOW_KEY_FILE.test(rel);
+    const isPayload = rel.endsWith('.txt') && rel !== 'robots.txt' && rel !== 'llms.txt' && !isIndexNowKey;
     const isChunk = rel.startsWith('_next/') && /\.js(\.map)?$/.test(rel);
     if (isPayload || isChunk) {
       fs.rmSync(file);
