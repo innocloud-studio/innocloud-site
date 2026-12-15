@@ -172,19 +172,35 @@ main:focus {
 
 /* ---------- actions ---------- */
 
+/* Clipped to nothing, not slid off-screen: while it is not keyboard-focused it has no box that can
+   show over the brand mark (a pull-down overscroll, a zoomed or reflowed page, a forced focus ring),
+   and it cannot take a pointer click. Only keyboard focus (:focus-visible) brings it back, so a mouse
+   click or a tap that lands on #main never shows it. */
 .skip-link {
   position: absolute;
   z-index: var(--z-skip-link);
   top: var(--space-2);
   left: var(--grid-margin);
-  transform: translateY(-200%);
-  padding: var(--space-3) var(--space-4);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
   background: var(--color-ink);
   color: var(--color-canvas);
 }
 
-.skip-link:focus {
-  transform: none;
+.skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow: visible;
+  clip-path: none;
+  pointer-events: auto;
 }
 
 .actions {

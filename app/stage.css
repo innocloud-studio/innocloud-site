@@ -1543,8 +1543,13 @@
     --ay: 36.5;
   }
 
+  /* One line, and never cut mid-letter: while a web font is blocked or slow, the wider fallback face
+     ends in an ellipsis instead of running off the sheet. With the fonts loaded the line fits. */
   .panel__head {
+    min-width: 0;
+    overflow: hidden;
     letter-spacing: 0.02em;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

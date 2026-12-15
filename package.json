@@ -18,7 +18,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "capture:work": "node scripts/capture-work.mjs"
+    "capture:work": "node scripts/capture-work.mjs",
+    "ping:indexnow": "node scripts/ping-indexnow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "5.3.1",
