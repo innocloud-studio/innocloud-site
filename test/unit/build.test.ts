@@ -1,7 +1,8 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { hasGlobalNoindex, sitemap, stripRuntime } from '../../scripts/postbuild.mjs';
+import { afterEach, describe, expect, it } from 'vitest';
+import { hasGlobalNoindex, postbuild, sitemap, stripRuntime } from '../../scripts/postbuild.mjs';
 
 const root = path.resolve(__dirname, '../..');
 
@@ -50,6 +51,56 @@ describe('indexing rules', () => {
 
   it('lists absolute URLs in the sitemap', () => {
     expect(sitemap(['/', '/work'])).toContain('<loc>https://innocloud.com/work</loc>');
+  });
+});
+
+describe('postbuild .txt cleanup', () => {
+  const KEY = 'da76256c3f0e2e4e9ccd0056ea70bc0a';
+  const roots: string[] = [];
+  afterEach(() => {
+    for (const dir of roots.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** A minimal project root holding the export postbuild expects, with an IndexNow key file and stray .txt files. */
+  function fixture() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'postbuild-'));
+    roots.push(dir);
+    const write = (rel: string, body: string) => {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), body);
+    };
+    for (const sourceDir of ['app', 'components', 'lib']) fs.mkdirSync(path.join(dir, sourceDir));
+    write('content/llms.txt', '# llms\n');
+    write('out/_headers', '/*\n  X-Frame-Options: DENY\n');
+    write('out/index.html', '<html><body>home</body></html>');
+    write('out/404.html', '<html><body>missing</body></html>');
+    write('out/robots.txt', 'User-agent: *\n');
+    write(`out/${KEY}.txt`, KEY);
+    write('out/index.txt', 'rsc payload');
+    write('out/work.txt', 'rsc payload');
+    write('out/work/__next.work.txt', 'rsc payload');
+    write(`out/nested/${KEY}.txt`, KEY);
+    write(`out/${KEY.slice(1)}.txt`, 'one character short');
+    return dir;
+  }
+  const txtFiles = (dir: string) =>
+    fs
+      .readdirSync(path.join(dir, 'out'), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.txt'))
+      .map((entry) => path.relative(path.join(dir, 'out'), path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+      .sort();
+
+  it('keeps the root-level IndexNow key file on a production build and still strips every payload .txt', () => {
+    const dir = fixture();
+    postbuild(dir, 'production');
+    expect(txtFiles(dir)).toEqual([`${KEY}.txt`, 'llms.txt', 'robots.txt']);
+    expect(fs.readFileSync(path.join(dir, 'out', `${KEY}.txt`), 'utf8')).toBe(KEY);
+  });
+
+  it('does not ship the key file from a preview build', () => {
+    const dir = fixture();
+    postbuild(dir, 'preview');
+    expect(txtFiles(dir)).toEqual(['robots.txt']);
   });
 });
 
