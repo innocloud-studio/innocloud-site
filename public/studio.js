@@ -97,13 +97,16 @@ export function stageVars(progress) {
 
 /**
  * Pinned: scroll scrubs the table. Otherwise it switches beats in place, by its four step buttons and,
- * where motion is welcome, in whole steps as the page scrolls it past. Nothing is scrubbed or pinned then.
+ * on phones and tablets where motion is welcome, in whole steps as the page scrolls it past. Nothing is
+ * scrubbed or pinned then.
  */
 function initStage(track) {
   const stage = track.querySelector('[data-scene-stage]');
   const sheet = track.querySelector('.specimen');
   const header = document.querySelector('.site-header');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // Wide but not pinned means a short window, where the sheet barely fits: too little room to step through.
+  const wide = matchMedia('(min-width: 64rem)');
   const buttons = [...track.querySelectorAll('[data-beat-button]')];
   const notes = [...track.querySelectorAll('.beat__note')];
   let beat = 1;
@@ -206,7 +209,7 @@ function initStage(track) {
     track.removeAttribute('style');
     delete track.dataset.mode;
     delete track.dataset.landed;
-    follows = !scrub && !reduce.matches;
+    follows = !scrub && !reduce.matches && !wide.matches;
     band = 0;
     if (scrub) snap();
     else if (follows) follow();

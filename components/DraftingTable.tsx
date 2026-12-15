@@ -6,8 +6,8 @@ import { Specimen } from './Specimen';
 /**
  * The studio's one scroll scene. app/stage.css pins it on wide screens that allow motion and
  * public/studio.js scrubs it. Everywhere else the same specimen switches beats in place, on a tap
- * or, with motion allowed, in whole steps as the page scrolls it past. Without script it shows the
- * finished page with all four steps.
+ * and, on phones and tablets with motion allowed, in whole steps as the page scrolls it past. Without
+ * script it shows the finished page with all four steps.
  */
 export function DraftingTable() {
   return (

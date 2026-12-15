@@ -14,7 +14,7 @@ Asked for by the studio. Captured at 375x812 in Chromium (light and dark) and We
 | # | Was | Now | Checked on |
 |---|---|---|---|
 | Q35 | the pill said "Preview full page", though a capture is a tall highlight, not the whole page | "Scroll preview"; "Back to top" once down | phone pill |
-| Q36 | on phones the beats changed only on a tap, so the cursors rarely moved | the table steps through its beats as the page scrolls it past | four beats in both engines, cursor overlap test |
+| Q36 | on phones the beats changed only on a tap, so the cursors rarely moved | below 64rem the table steps through its beats as the page scrolls it past | four beats in both engines, cursor overlap test |
 | Q37 | the phone menu popped in over the whole page | the list slides from under the header and the page dims behind it | open menu, light and dark |
 | Q38 | answers snapped open and shut | they open and close over 300ms | first answer in both engines, frame by frame |
 

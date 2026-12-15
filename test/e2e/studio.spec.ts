@@ -248,6 +248,13 @@ test.describe('scrolling the drafting table on a phone', () => {
   });
 });
 
+test('a short laptop window, where the sheet barely fits, leaves the beats to the buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 600 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(track(page)).toHaveAttribute('data-mode', 'switch');
+  expect((await walk(page, 'down')).map((c) => c.beat)).toEqual(['1']);
+});
+
 test.describe('with reduced motion', () => {
   test.use({ viewport: { width: 1280, height: 800 }, contextOptions: { reducedMotion: 'reduce' } });
 
