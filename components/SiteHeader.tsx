@@ -1,9 +1,10 @@
 import { NAV, SITE } from '@/lib/site';
 
 /**
- * The mobile menu is the native popover API: Escape, focus order and closing come from the browser,
- * with no script. Its box fills the page below the header: the list is the panel, and the button under
- * it is the backdrop. On wide screens CSS shows the same list inline.
+ * On wide screens the list sits in the header. On small ones it is a sheet hung under it:
+ * public/studio.js opens and closes it and app/globals.css moves it. The popover attributes are the
+ * path without script, where the browser runs the menu; studio.js takes them off when it starts.
+ * The list is the sheet and the button under it is the dimmed page.
  */
 export function SiteHeader() {
   return (
@@ -13,8 +14,10 @@ export function SiteHeader() {
           <span className="brand__name">{SITE.name}</span>
           <span className="brand__place label">{SITE.city}</span>
         </a>
-        <button type="button" className="button button--quiet menu-button" popoverTarget="site-menu">
-          Menu
+        <button type="button" className="button button--quiet menu-button" popoverTarget="site-menu" aria-controls="site-menu">
+          {/* Both words share one cell, so the button never changes width; only the shown one is its name. */}
+          <span className="menu-button__open">Menu</span>
+          <span className="menu-button__close">Close</span>
         </button>
         <nav id="site-menu" className="site-nav" aria-label="Primary" popover="auto">
           <ul className="site-nav__list">

@@ -1,5 +1,5 @@
 // Studio choreography: the drafting table, the request-path tabs, the copy button, the preview pill and
-// closing the phone menu from a link.
+// the phone menu.
 // Progressive enhancement only. Without it the page shows the finished specimen, every step, both
 // request paths, no copy buttons and no pill (a mouse can still rest on a preview to scroll it). Loaded as a module, so it never blocks first paint.
 // The stylesheet decides whether the table pins; this file only reads that decision.
@@ -45,21 +45,6 @@ export const progressOf = (trackTop, trackHeight, stageHeight, pinTop) =>
   trackHeight > stageHeight ? clamp((pinTop - trackTop) / (trackHeight - stageHeight)) : 0;
 
 /**
- * How far an unpinned specimen has traveled up the window, for beats that step as it passes. All three
- * changes fall while nearly all of the sheet is on screen: they are spread from 85% of it showing at the
- * foot to 15% of it under the header. A window shorter than the sheet still gets all four.
- * @param {number} top
- * @param {number} height
- * @param {number} viewport
- * @param {number} header
- */
-export const passageOf = (top, height, viewport, header) => {
-  const to = header - height * 0.15;
-  const from = Math.max(viewport - height * 0.85, to + height * 0.3);
-  return clamp((from - top) / (from - to));
-};
-
-/**
  * Every scrubbed property of one frame. A pure function of scroll progress, so scrubbing reverses exactly.
  * The cursors are not scrubbed: app/stage.css gives them one target per beat and glides them there, so
  * they are never left part of the way when the scrolling stops.
@@ -96,28 +81,25 @@ export function stageVars(progress) {
 }
 
 /**
- * Pinned: scroll scrubs the table. Otherwise it switches beats in place, by its four step buttons and,
- * on phones and tablets where motion is welcome, in whole steps as the page scrolls it past. Nothing is
- * scrubbed or pinned then.
+ * Pinned, the scroll drives the table: on wide screens it scrubs it, and below 64rem it walks it in
+ * whole beats while the stage holds. Unpinned, the four step buttons switch beats in place.
  */
 function initStage(track) {
   const stage = track.querySelector('[data-scene-stage]');
-  const sheet = track.querySelector('.specimen');
-  const header = document.querySelector('.site-header');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  // Wide but not pinned means a short window, where the sheet barely fits: too little room to step through.
   const wide = matchMedia('(min-width: 64rem)');
   const buttons = [...track.querySelectorAll('[data-beat-button]')];
   const notes = [...track.querySelectorAll('.beat__note')];
   let beat = 1;
+  let pinned = false;
   let scrub = false;
-  let follows = false;
-  let band = 0;
   let current = 0;
   let target = 0;
   let frame = 0;
   let last = 0;
 
+  const root = document.documentElement;
+  let width = 0;
   const pinTop = () => parseFloat(getComputedStyle(stage).top) || 0;
   const read = () => progressOf(track.getBoundingClientRect().top, track.offsetHeight, stage.offsetHeight, pinTop());
 
@@ -158,23 +140,15 @@ function initStage(track) {
     frame = current === target ? 0 : requestAnimationFrame(tick);
   };
 
-  /**
-   * Takes the beat the scroll asks for, only when that changes, so a tapped beat holds until the page
-   * reaches another. Keyboard focus on a step pauses it: focusing may itself scroll the page.
-   */
-  const follow = () => {
+  /** Takes the beat for this stretch of the track. Nothing is written until the beat changes. */
+  const step = () => {
     frame = 0;
-    if (track.querySelector('[data-beat-button]:focus-visible')) return;
-    const { top, height } = sheet.getBoundingClientRect();
-    const next = beatAt(passageOf(top, height, innerHeight, header?.offsetHeight ?? 0));
-    if (next === band) return;
-    band = next;
-    mark(next);
+    mark(beatAt(read()));
   };
 
   const onScroll = () => {
     if (!scrub) {
-      frame ||= requestAnimationFrame(follow);
+      frame ||= requestAnimationFrame(step);
       return;
     }
     target = read();
@@ -190,13 +164,13 @@ function initStage(track) {
     draw();
   };
 
-  // The scroll listener exists only while the table is near the screen.
+  // The scroll listener exists only while a pinned table is near the screen.
   const near = new IntersectionObserver(
     ([entry]) => {
       if (entry.isIntersecting) addEventListener('scroll', onScroll, { passive: true });
       else removeEventListener('scroll', onScroll);
       if (scrub) snap();
-      else follow();
+      else step();
     },
     { rootMargin: '25% 0px' },
   );
@@ -205,28 +179,46 @@ function initStage(track) {
     near.disconnect();
     removeEventListener('scroll', onScroll);
     stop();
-    scrub = getComputedStyle(stage).position === 'sticky';
+    pinned = getComputedStyle(stage).position === 'sticky';
+    scrub = pinned && wide.matches;
     track.removeAttribute('style');
     delete track.dataset.mode;
     delete track.dataset.landed;
-    follows = !scrub && !reduce.matches && !wide.matches;
-    band = 0;
     if (scrub) snap();
-    else if (follows) follow();
+    else if (pinned) step();
     // Does nothing if the scroll just chose; otherwise the table keeps its beat and names it.
     mark(beat);
-    if (scrub || follows) near.observe(track);
+    if (pinned) near.observe(track);
     // Two frames later, so arriving at the first beat is not itself animated.
     requestAnimationFrame(() => requestAnimationFrame(() => (track.dataset.mode = scrub ? 'scrub' : 'switch')));
   };
 
+  /**
+   * Asks app/stage.css afresh whether this window pins, and holds a "no" until asked again. A phone's
+   * toolbar slides away as the page scrolls; without this a window just too short would start pinning
+   * halfway through being read.
+   */
+  const settle = () => {
+    width = root.clientWidth;
+    root.removeAttribute('data-still-table');
+    root.toggleAttribute('data-still-table', getComputedStyle(stage).position !== 'sticky');
+  };
+  const remeasure = () => {
+    settle();
+    setMode();
+  };
+
+  /** Pinned, a step is reached by scrolling to it, so the scroll and the table never disagree. */
   const select = (n) => {
-    if (!scrub) {
+    if (!pinned) {
       mark(n);
       return;
     }
     const top = track.getBoundingClientRect().top + scrollY - pinTop();
-    scrollTo({ top: top + SETTLED[n - 1] * (track.offsetHeight - stage.offsetHeight), behavior: 'smooth' });
+    const travel = track.offsetHeight - stage.offsetHeight;
+    // A held stage does not move, so it can jump straight to a beat without passing through others.
+    const held = !scrub && scrollY >= top && scrollY <= top + travel;
+    scrollTo({ top: top + (scrub ? SETTLED[n - 1] : (n - 0.5) / 4) * travel, behavior: held ? 'instant' : 'smooth' });
   };
 
   buttons.forEach((button, i) => {
@@ -237,24 +229,70 @@ function initStage(track) {
       if (to === undefined) return;
       event.preventDefault();
       const next = clamp(to, 0, buttons.length - 1);
-      buttons[next].focus({ preventScroll: scrub });
+      buttons[next].focus({ preventScroll: pinned });
       select(next + 1);
     });
   });
 
-  for (const query of ['(min-width: 64rem)', '(min-height: 38rem)', '(prefers-reduced-motion: reduce)']) {
-    matchMedia(query).addEventListener('change', setMode);
+  // Every query in app/stage.css that can start or end a pin.
+  for (const size of ['min-width: 22.5rem', 'min-width: 40rem', 'min-width: 64rem', 'min-height: 38rem', 'min-height: 39rem', 'min-height: 52rem']) {
+    matchMedia(`(${size})`).addEventListener('change', setMode);
   }
+  reduce.addEventListener('change', remeasure);
   addEventListener('resize', () => {
-    if (scrub || follows) onScroll();
+    if (root.clientWidth !== width) remeasure();
+    else if (pinned) onScroll();
   });
-  setMode();
+  remeasure();
 }
 
-/** The popover does the opening and closing. This closes it as a link is followed, so Back never finds it open. */
+/**
+ * The menu sheet on small screens. The header button opens and closes it; the dimmed page, Escape and a
+ * link close it. While it is open <html> carries data-menu-open, which app/globals.css reads to show the
+ * sheet and hold the page still, and everything but the header is inert, so Tab and a screen reader stay
+ * with the menu. Focus stays on the button, one Tab from the first link.
+ */
 function initMenu(menu) {
+  const root = document.documentElement;
+  const header = menu.closest('header');
+  const button = header.querySelector('.menu-button');
+  const scrim = menu.querySelector('.site-nav__scrim');
+  const behind = [...document.body.children].filter((el) => el !== header);
+  const isOpen = () => root.hasAttribute('data-menu-open');
+
+  const set = (open) => {
+    // Measured before the page is held, so that losing a scrollbar moves nothing.
+    if (open && !isOpen()) root.style.setProperty('--menu-gap', `${innerWidth - root.clientWidth}px`);
+    root.toggleAttribute('data-menu-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    for (const el of behind) el.inert = open;
+  };
+  const dismiss = () => {
+    set(false);
+    button.focus({ preventScroll: true });
+  };
+
+  // Without script the popover attributes run the menu. From here this does, so they come off.
+  const already = 'popover' in menu && menu.matches(':popover-open');
+  menu.removeAttribute('popover');
+  for (const control of [button, scrim]) {
+    control.removeAttribute('popovertarget');
+    control.removeAttribute('popovertargetaction');
+  }
+  set(already);
+
+  button.addEventListener('click', () => set(!isOpen()));
+  scrim.addEventListener('click', dismiss);
   menu.addEventListener('click', (event) => {
-    if (event.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover();
+    if (event.target.closest('a')) set(false);
+  });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) dismiss();
+  });
+  // Wider than this the links are in the header. A page kept for Back must not come back open.
+  matchMedia('(min-width: 48rem)').addEventListener('change', () => set(false));
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) set(false);
   });
 }
 

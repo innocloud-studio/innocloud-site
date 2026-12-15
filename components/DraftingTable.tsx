@@ -4,10 +4,10 @@ import { SectionIndex } from './SectionIndex';
 import { Specimen } from './Specimen';
 
 /**
- * The studio's one scroll scene. app/stage.css pins it on wide screens that allow motion and
- * public/studio.js scrubs it. Everywhere else the same specimen switches beats in place, on a tap
- * and, on phones and tablets with motion allowed, in whole steps as the page scrolls it past. Without
- * script it shows the finished page with all four steps.
+ * The studio's one scroll scene. app/stage.css pins it where motion is allowed and the window can hold
+ * it, and public/studio.js drives it from the scroll: scrubbed on wide screens, in four whole steps on
+ * phones and tablets. Unpinned, the same specimen switches beats in place on a tap. Without script it
+ * shows the finished page with all four steps.
  */
 export function DraftingTable() {
   return (
@@ -46,6 +46,10 @@ export function DraftingTable() {
                       </button>
                     </h3>
                     <p className="beat__note" id={`beat-${i + 1}`} data-active={i === 0 ? '' : undefined}>
+                      {/* Below 64rem the steps show a short name, so the note repeats the full one. Its button already says it aloud. */}
+                      <span className="beat__heading" aria-hidden="true">
+                        <span className="beat__number">{String(i + 1).padStart(2, '0')}</span> {beat.name}
+                      </span>
                       {beat.text}
                     </p>
                   </Fragment>

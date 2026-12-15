@@ -9,7 +9,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  use: { ...devices['Desktop Chrome'], baseURL, trace: 'retain-on-failure' },
+  use: { baseURL, trace: 'retain-on-failure' },
+  // Everything runs in Chromium. The phone layouts run in WebKit too, as iOS Safari would draw them.
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'] },
+    { name: 'webkit', use: devices['iPhone 13'], testMatch: 'mobile.spec.ts' },
+  ],
   webServer: {
     command: `npx wrangler dev --env production --ip 127.0.0.1 --port ${PORT}`,
     url: baseURL,

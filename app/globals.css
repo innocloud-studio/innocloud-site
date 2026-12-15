@@ -299,7 +299,7 @@ main:focus {
   transform: scaleX(1);
 }
 
-/* In the phone menu each link is a full row, so a line under it would rule the sheet. */
+/* In the phone menu each link is a full ruled row, so a second line under it would be noise. */
 @media (max-width: 47.99rem) {
   .site-nav__link::after {
     content: none;
@@ -377,16 +377,40 @@ main:focus {
   color: var(--color-ink-secondary);
 }
 
+/* The header button says what it will do next. */
+.menu-button {
+  display: inline-grid;
+  place-items: center;
+}
+
+.menu-button > span {
+  grid-area: 1 / 1;
+}
+
+.menu-button__close,
+html[data-menu-open] .menu-button__open {
+  visibility: hidden;
+  opacity: 0;
+}
+
+html[data-menu-open] .menu-button__close {
+  visibility: visible;
+  opacity: 1;
+}
+
 /*
- * Small screens: a popover that fills the page below the header. The list is its panel; the rest is the
- * backdrop. It stays rendered while closed, hidden by visibility, so that leaving can be seen: a box
- * that goes to display: none cannot fade in every browser. Closing is quicker than opening.
+ * Small screens: a sheet hung from the header, with the page dimmed under it. It is always laid out and
+ * only shown, moved and faded, so it can be seen leaving in every browser. studio.js marks <html> with
+ * data-menu-open; without script the same box is a native popover. The box starts at the header's edge
+ * and clips, so the sheet slides out from under it.
  */
 .site-nav {
+  position: fixed;
+  inset: calc(var(--header-h) + 1px) 0 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  inset: var(--header-h) 0 0;
-  z-index: 1;
+  overflow: hidden;
   width: 100%;
   height: auto;
   margin: 0;
@@ -394,34 +418,32 @@ main:focus {
   padding: 0;
   background: transparent;
   color: var(--color-ink);
+  touch-action: none;
   visibility: hidden;
-  opacity: 0;
-  transition:
-    opacity var(--dur-ui) var(--ease-out),
-    visibility var(--dur-ui) var(--ease-out);
-}
-
-/* Visible at once, so that focus can move in on the same keystroke. */
-.site-nav:popover-open {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity var(--dur-ui-slow) var(--ease-out);
 }
 
 .site-nav__list {
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 0;
   margin: 0;
-  border-bottom: 1px solid var(--color-hairline);
-  padding: var(--space-2) var(--grid-margin) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border-bottom: 1px solid var(--color-hairline-strong);
+  padding: 0 var(--grid-margin) var(--space-5);
   background: var(--color-canvas);
   box-shadow: var(--shadow-float);
-  transform: translate3d(0, calc(-1 * var(--space-4)), 0);
-  transition: transform var(--dur-ui) var(--ease-out);
+  opacity: 0;
+  transform: translate3d(0, -100%, 0);
 }
 
-.site-nav:popover-open .site-nav__list {
-  transform: translate3d(0, 0, 0);
-  transition-duration: var(--dur-ui-slow);
+.site-nav__list li {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+}
+
+.site-nav__list li + li {
+  border-top: 1px solid var(--color-hairline);
 }
 
 .site-nav__scrim {
@@ -430,19 +452,37 @@ main:focus {
   padding: 0;
   background: var(--color-scrim);
   cursor: default;
+  opacity: 0;
 }
 
-.site-nav__list li + li {
-  border-top: 1px solid var(--color-hairline);
+:is(html[data-menu-open] .site-nav, .site-nav:popover-open) {
+  visibility: visible;
+}
+
+:is(html[data-menu-open] .site-nav, .site-nav:popover-open) :is(.site-nav__list, .site-nav__list li, .site-nav__scrim) {
+  opacity: 1;
+  transform: none;
+}
+
+/* The page holds still under the open sheet. --menu-gap stands in for a scrollbar that goes with it. */
+html[data-menu-open] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html[data-menu-open] body {
+  padding-right: var(--menu-gap, 0px);
 }
 
 .site-nav__link {
   position: relative;
   display: flex;
-  min-height: var(--tap-primary);
+  min-height: 4rem;
   min-width: var(--tap-min);
   align-items: center;
-  font-size: var(--step-1);
+  font-family: var(--font-serif);
+  font-size: var(--step-4);
+  line-height: var(--leading-display);
   text-decoration: none;
 }
 
@@ -451,11 +491,72 @@ main:focus {
 }
 
 .site-nav__list li:last-child {
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
 }
 
 .site-nav__cta {
   width: 100%;
+}
+
+/* A phone on its side: closer rows, so the action is in view without scrolling the sheet. */
+@media (max-width: 47.99rem) and (max-height: 30rem) {
+  .site-nav__list {
+    padding-bottom: var(--space-3);
+  }
+
+  .site-nav__link {
+    min-height: var(--tap-primary);
+    font-size: var(--step-3);
+  }
+
+  .site-nav__list li:last-child {
+    padding-top: var(--space-3);
+  }
+}
+
+/*
+ * Each move reads the state it is going to: closing is the quicker of the two, and the box stays visible
+ * until the sheet is back under the header. With reduced motion there is no transition at all.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-button > span {
+    transition:
+      opacity var(--dur-ui) var(--ease-out),
+      visibility var(--dur-ui) var(--ease-out);
+  }
+
+  .site-nav {
+    transition: visibility 0s var(--ease-out) var(--dur-state);
+  }
+
+  .site-nav__list,
+  .site-nav__list li,
+  .site-nav__scrim {
+    transition:
+      opacity var(--dur-state) var(--ease-out),
+      transform var(--dur-state) var(--ease-out);
+  }
+
+  html[data-menu-open] .site-nav {
+    transition-delay: 0s;
+  }
+
+  html[data-menu-open] .site-nav :is(.site-nav__list, .site-nav__list li, .site-nav__scrim) {
+    transition-duration: var(--dur-state-slow);
+  }
+
+  /* The rows settle one after another as the sheet arrives. */
+  html[data-menu-open] .site-nav__list li:nth-child(2) {
+    transition-delay: var(--stagger-carousel);
+  }
+
+  html[data-menu-open] .site-nav__list li:nth-child(3) {
+    transition-delay: calc(2 * var(--stagger-carousel));
+  }
+
+  html[data-menu-open] .site-nav__list li:nth-child(4) {
+    transition-delay: calc(3 * var(--stagger-carousel));
+  }
 }
 
 @media (min-width: 48rem) {
@@ -474,8 +575,8 @@ main:focus {
     width: auto;
     overflow: visible;
     background: none;
+    touch-action: auto;
     visibility: visible;
-    opacity: 1;
     transition: none;
   }
 
@@ -487,10 +588,19 @@ main:focus {
     display: flex;
     align-items: center;
     gap: var(--space-6);
+    overflow: visible;
     border: 0;
     padding: 0;
     background: none;
     box-shadow: none;
+    opacity: 1;
+    touch-action: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .site-nav__list li {
+    opacity: 1;
     transform: none;
     transition: none;
   }
@@ -500,8 +610,11 @@ main:focus {
   }
 
   .site-nav__link {
+    min-height: var(--tap-primary);
     justify-content: center;
+    font-family: var(--font-sans);
     font-size: var(--step-0);
+    line-height: var(--leading-body);
   }
 
   .site-nav__list li:last-child {

@@ -3,9 +3,28 @@
 Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.0.1:8795.
 
 ## Probe flags
-- none
+- AD-06 sticky inside a scene below 768px (`/` at 375): `div.draft__stage`. Kept on purpose, see Pass 7.
 
 The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
+
+## Pass 7 — pinned drafting table and menu sheet on phones (2026-12-14)
+
+Asked for by the studio after testing on a real phone. The 42 captures were regenerated against `wrangler dev` (production build, port 8795) and read as contact sheets. Also read: the pinned table at 375x624, 375x667, 390x844 and 768x1024, and the open menu at 390x664 (light and dark), 375x667 (WebKit) and 667x375. Not re-checked on a physical phone.
+
+| # | Flaw | Fix | Checked on |
+|---|---|---|---|
+| Q39 | on a phone one swipe passed all four beats | the stage holds under the header while the scroll walks four whole steps over a 200svh track, then releases | `mobile.spec.ts`: walk down and up in Chromium and WebKit |
+| Q40 | the active step showed its text under a short tab name | its number and full name head the text; all four share one cell, so switching moves nothing, and the incoming one fades in | scene captures at 375 |
+| Q41 | the sheet was taller than the screen left for it | the sheet is sized from the height the steps and words leave; under 360px wide or 39rem tall (52rem on a tablet) the layout is still, with tap steps, and stays so until the width changes, so a toolbar sliding away cannot start a pin | fit specs at six sizes; toolbar spec |
+| Q42 | on a narrow sheet, panel headings clipped and two cursors sat on words | headings set closer, dials smaller and two cursor targets moved in below a 17.5rem sheet | cursor overlap test at 16 sizes |
+| Q43 | the menu was a popover box, and closed with a snap on a real phone | a full-width sheet under the header that slides and fades both ways; "Menu" turns to "Close"; the page holds still and is inert behind it | menu specs, frame by frame |
+| Q44 | on a phone turned sideways the menu cut its action in half | closer rows in windows under 30rem tall | 667x375 |
+
+The AD-06 exception: below 768px AD-06 asks for a still scene with nothing sticky. The pin above bends that, for the studio's reason in Q39. The rest of AD-06 holds: one text at a time, and no scroll trap (two screens of track, released after beat 4). Reduced motion, small windows and no-script keep the still layout.
+
+Notes on this pass
+- In `home-375-full.png` the space under the table is the sticky track, which a full-page capture draws once.
+- The QA gate fails one check, `console.errors`: the analytics beacon's request is refused on a `127.0.0.1` origin. CLS is 0.0000 at 375 and 1280.
 
 ## Pass 6 — menu, questions and the drafting table on phones (2026-12-14)
 

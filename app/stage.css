@@ -1,7 +1,7 @@
 /* The drafting table (the home page's one scroll scene).
 
-   Every moving part reads a custom property. data-beat gives the settled value of each, used by the
-   step buttons on phones and with reduced motion. On a pinned desktop public/studio.js writes the
+   Every moving part reads a custom property. data-beat gives the settled value of each, used on phones
+   and tablets (pinned or not) and with reduced motion. On a pinned desktop public/studio.js writes the
    same properties from scroll progress, all but the cursors: those take their beat's target from these
    frames and glide to it. The defaults are beat 4, so without JavaScript the finished
    sheet shows. Only transform, opacity, clip-path and stroke-dashoffset change. */
@@ -1181,7 +1181,8 @@
   color: var(--accent);
 }
 
-.beat__short {
+.beat__short,
+.beat__heading {
   display: none;
 }
 
@@ -1194,7 +1195,7 @@
   line-height: var(--leading-body);
 }
 
-/* ---------- phones and tablets: four tabs over one note, no pin ---------- */
+/* ---------- phones and tablets: four tabs over one note ---------- */
 
 @media (scripting: enabled) and (max-width: 63.99rem) {
   .beats {
@@ -1268,6 +1269,19 @@
     display: block;
   }
 
+  /* The active step's number and full name, at the head of its note. */
+  .beat__heading {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: var(--leading-display);
+  }
+
+  .beat__heading .beat__number {
+    margin-right: var(--space-1);
+  }
+
   /* All four notes share one cell, so the tallest sets the height and switching moves nothing. */
   .beat__note {
     grid-row: 2;
@@ -1284,6 +1298,131 @@
     visibility: visible;
     opacity: 1;
     transition: opacity var(--dur-ui-slow) var(--ease-out);
+  }
+}
+
+/* ---------- phones and tablets: the pin ---------- */
+
+/*
+ * The sheet, the four steps and the active step's words share the screen under the header, and the
+ * scroll walks the beats while they hold there. This bends AD-06, which asks for a still scene below
+ * 768px: the studio asked for it (review/VISUAL-REVIEW.md). A window too short or narrow for all three,
+ * or one that asks for less motion, keeps the still layout and its tap steps.
+ *
+ * These queries decide it, and studio.js reads the result from the computed position. studio.js adds one
+ * thing: a table that loaded too small to pin is marked data-still-table, which every rule here respects,
+ * until the width or the motion setting changes. A phone's toolbar slides away mid-scroll and the window
+ * grows; that must not start a pin under the reader.
+ */
+@media (min-width: 22.5rem) and (max-width: 39.99rem) and (min-height: 39rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled),
+  (min-width: 40rem) and (max-width: 63.99rem) and (min-height: 52rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :where(:root:not([data-still-table])) .draft {
+    padding-bottom: var(--space-6);
+  }
+
+  /*
+   * Two screens of track (R-MOBILE-09's ceiling): a little over a quarter of a screen for each beat.
+   * The sheet's frame is everything in it that is not the canvas.
+   */
+  :where(:root:not([data-still-table])) .draft__track {
+    --sheet-ratio: 0.8;
+    --sheet-frame: 7.5rem;
+    height: 200vh;
+    height: 200svh;
+  }
+
+  :where(:root:not([data-still-table])) .draft__stage {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h));
+    height: calc(100svh - var(--header-h));
+  }
+
+  :where(:root:not([data-still-table])) .draft__grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3);
+    height: 100%;
+    padding-block: var(--space-2);
+  }
+
+  /* The sheet takes the height the words leave, and keeps its shape: its width follows from that. */
+  :where(:root:not([data-still-table])) .draft__specimen {
+    container-type: size;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    max-height: calc((100vw - 2 * var(--grid-margin)) / var(--sheet-ratio) + var(--sheet-frame));
+    min-height: 0;
+  }
+
+  :where(:root:not([data-still-table])) .draft__specimen > .specimen {
+    width: min(100%, calc((100cqh - var(--sheet-frame)) * var(--sheet-ratio)));
+  }
+}
+
+/* A tablet's sheet is the wide one. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  :where(:root:not([data-still-table])) .draft__track {
+    --sheet-ratio: 1.5;
+    --sheet-frame: 6.75rem;
+  }
+}
+
+/* On most phones the ruler and the sheet's status line give their room to the drawing. */
+@media (min-width: 22.5rem) and (max-width: 39.99rem) and (min-height: 39rem) and (max-height: 51.99rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :where(:root:not([data-still-table])) .draft__track {
+    --sheet-frame: 2.75rem;
+  }
+
+  :where(:root:not([data-still-table])) .specimen__ruler {
+    display: none;
+  }
+
+  /* Folded to nothing rather than removed, so its registration mark stays on the corner. */
+  :where(:root:not([data-still-table])) .specimen__status {
+    height: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  :where(:root:not([data-still-table])) .specimen__status > * {
+    display: none;
+  }
+
+  /* The steps say which sheet this is, so the address takes the sheet number's room. */
+  :where(:root:not([data-still-table])) .specimen__chrome {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: var(--space-1);
+  }
+
+  :where(:root:not([data-still-table])) .specimen__sheet {
+    display: none;
+  }
+
+  :where(:root:not([data-still-table])) .beat__title button {
+    min-height: var(--tap-primary);
+  }
+
+  :where(:root:not([data-still-table])) .beat__note {
+    padding-block: var(--space-3) 0;
+    line-height: 1.45;
+  }
+}
+
+/* The shortest phones that still pin: tighter words and steps keep the sheet wide enough to read. */
+@media (min-width: 22.5rem) and (max-width: 39.99rem) and (min-height: 39rem) and (max-height: 42rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :where(:root:not([data-still-table])) .draft__grid {
+    gap: var(--space-2);
+  }
+
+  :where(:root:not([data-still-table])) .beat__title button {
+    min-height: var(--tap-min);
+  }
+
+  :where(:root:not([data-still-table])) .beat__note {
+    font-size: 0.875rem;
   }
 }
 
@@ -1541,6 +1680,29 @@
 
   .route__map--compact {
     display: block !important;
+  }
+}
+
+/* A sheet sized down to fit a short pinned phone: headings set closer and the cursors drawn in, to stay whole. */
+@container (max-width: 17.5rem) {
+  .specimen .panel__head {
+    letter-spacing: 0;
+    font-size: 0.5625rem;
+  }
+
+  /* A little air under the score labels. */
+  .specimen .dial__face {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  /* The words keep their smallest size here, so these two targets sit a little further in. */
+  .specimen .cursor--andrew {
+    --ax: 69;
+  }
+
+  .draft__track[data-beat='2'] .specimen .cursor--zeke {
+    --zy: 15;
   }
 }
 

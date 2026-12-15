@@ -115,41 +115,8 @@ test.describe('drafting table on a desktop', () => {
   });
 });
 
-test.describe('drafting table on a phone', () => {
-  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
-
-  test('switches beats in place with no pin, no shift and no overflow', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
-    expect(await position(page)).not.toBe('sticky');
-    await expect(track(page).locator('[data-scene-motion]')).toBeHidden();
-    await track(page).scrollIntoViewIfNeeded();
-    const frame = async () => ({
-      height: await specimen(page).evaluate((el) => el.getBoundingClientRect().height),
-      after: await page.locator('#faq').evaluate((el) => el.getBoundingClientRect().top + scrollY),
-    });
-    const first = await frame();
-    for (const i of [1, 2, 3, 0]) {
-      await beatButton(page, BEATS[i]!).tap();
-      await expect(track(page)).toHaveAttribute('data-beat', String(i + 1));
-      await expect(track(page).locator(`#beat-${i + 1}`)).toBeVisible();
-      await expect(track(page).locator('.beat__note:visible')).toHaveCount(1);
-      expect(await frame()).toEqual(first);
-      expect(await overflow(page)).toBe(0);
-    }
-    const box = await beatButton(page, BEATS[0]!).boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-    expect(box!.width).toBeGreaterThanOrEqual(44);
-  });
-});
-
 /** Frames for a scroll to be read, and for what it changed to be styled. */
 const frames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
-
-/** Puts the top of the specimen `top` pixels down the window. */
-async function sheetAt(page: Page, top: number) {
-  await page.evaluate((top) => scrollTo({ top: document.querySelector('.specimen')!.getBoundingClientRect().top + scrollY - top, behavior: 'instant' }), top);
-  await frames(page);
-}
 
 /** Every change of beat as the specimen travels up the window, with how much of it was on screen then. */
 function walk(page: Page, direction: 'down' | 'up') {
@@ -176,36 +143,29 @@ function walk(page: Page, direction: 'down' | 'up') {
   }, direction);
 }
 
-test.describe('scrolling the drafting table on a phone', () => {
+// The pin itself, its fit and its taps are in mobile.spec.ts. This needs the Chromium animation clock.
+test.describe('the pinned table on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
 
   const zeke = (page: Page) => track(page).locator('.cursor--zeke');
 
-  test.beforeEach(async ({ page }) => {
+  test('glides the cursors to the new beat and clicks, moving nothing else', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(track(page)).toHaveAttribute('data-mode', 'switch');
-  });
-
-  test('walks the four beats down and back, each with the sheet on screen', async ({ page }) => {
-    const down = await walk(page, 'down');
-    expect(down.map((c) => c.beat)).toEqual(['1', '2', '3', '4']);
-    for (const change of down.slice(1)) expect(change.shown, `beat ${change.beat}`).toBeGreaterThanOrEqual(0.95);
-    expect((await walk(page, 'up')).map((c) => c.beat)).toEqual(['4', '3', '2', '1']);
-  });
-
-  test('glides the cursors to the new beat and clicks, moving nothing else', async ({ page }) => {
     const layout = async () => ({
       height: await specimen(page).evaluate((el) => el.getBoundingClientRect().height),
       after: await page.locator('#faq').evaluate((el) => el.getBoundingClientRect().top + scrollY),
     });
-    await sheetAt(page, 360);
+    await scrollToProgress(page, 0.125);
     await expect(track(page)).toHaveAttribute('data-beat', '1');
+    await page.waitForTimeout(1300);
     const before = await layout();
     const places = new Set([await zeke(page).evaluate((el) => getComputedStyle(el).transform)]);
     const rate = await slowAnimations(page);
-    for (const [top, beat] of [[215, '2'], [120, '3'], [40, '4']] as const) {
+    for (const [p, beat] of [[0.375, '2'], [0.625, '3'], [0.875, '4']] as const) {
       await rate(0.05);
-      await sheetAt(page, top);
+      await scrollToProgress(page, p);
+      await frames(page);
       await expect(track(page)).toHaveAttribute('data-beat', beat);
       expect(await zeke(page).evaluate((el) => el.getAnimations().map((a) => (a as CSSTransition).transitionProperty))).toContain('transform');
       await expect(track(page)).toHaveAttribute('data-landed', beat);
@@ -218,33 +178,6 @@ test.describe('scrolling the drafting table on a phone', () => {
       expect(await overflow(page)).toBe(0);
     }
     expect(places.size).toBe(4);
-  });
-
-  // With the sheet 150px down, the four steps under it are on screen too, so pressing one scrolls nothing.
-  test('keeps a tapped beat until the scroll reaches another', async ({ page }) => {
-    await sheetAt(page, 150);
-    await expect(track(page)).toHaveAttribute('data-beat', '3');
-    await beatButton(page, BEATS[0]!).tap();
-    await expect(track(page)).toHaveAttribute('data-beat', '1');
-    await sheetAt(page, 120);
-    await expect(track(page)).toHaveAttribute('data-beat', '1');
-    await sheetAt(page, 215);
-    await expect(track(page)).toHaveAttribute('data-beat', '2');
-  });
-
-  test('leaves a keyboard choice alone while the step has focus', async ({ page }) => {
-    await sheetAt(page, 150);
-    await beatButton(page, BEATS[1]!).focus();
-    await page.keyboard.press('End');
-    await expect(track(page)).toHaveAttribute('data-beat', '4');
-    await sheetAt(page, 215);
-    await expect(track(page)).toHaveAttribute('data-beat', '4');
-  });
-
-  test('does not follow the scroll under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await frames(page);
-    expect((await walk(page, 'down')).map((c) => c.beat)).toEqual(['1']);
   });
 });
 
@@ -457,7 +390,10 @@ function collisions(page: Page) {
   });
 }
 
-for (const [width, height] of [[1440, 900], [1280, 800], [1024, 640], [768, 1024], [640, 900], [430, 932], [375, 812], [320, 700]] as const) {
+for (const [width, height] of [
+  [1440, 900], [1280, 800], [1024, 640], [768, 1024], [640, 900], [430, 932],
+  [390, 844], [390, 664], [390, 640], [375, 812], [375, 667], [375, 624], [375, 553], [360, 640], [360, 624], [320, 700],
+] as const) {
   test(`the cursors settle clear of text, button and dials at every beat, ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/#process', { waitUntil: 'networkidle' });

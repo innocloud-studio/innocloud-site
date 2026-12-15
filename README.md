@@ -15,7 +15,7 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 | `npm run typecheck` | Route types, then `tsc` |
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests: the contact API, the mailer, the post-build step, color contrast |
-| `npm run test:e2e` | Browser tests against a local `wrangler dev` (first run: `npx playwright install chromium`) |
+| `npm run test:e2e` | Browser tests against a local `wrangler dev`; the phone layouts run in WebKit too (first run: `npx playwright install chromium webkit`) |
 | `npm run build:preview` / `build:production` | Write the site to `out/` without serving it |
 
 ## How it works
@@ -38,13 +38,13 @@ npm run dev        # builds a noindex preview and serves it on http://localhost:
 
 ### The drafting table
 
-The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. The two cursors are not scrubbed: each beat gives them one target in `app/stage.css`, and they glide to it. Below 64rem (phones and tablets) it is neither pinned nor scrubbed: it steps to the next beat as the page scrolls it past, with nearly all of the sheet on screen at each change, and a tapped step holds until then. Reduced motion, and a wide window too short to pin, leave it to the buttons. Without JavaScript the finished frame shows with all four steps.
+The home page's "How we build" section is the one scroll scene. `app/stage.css` draws every frame from custom properties and decides when the table pins (wide, tall enough, motion allowed). `public/studio.js` turns scroll progress into those properties. The four settled frames appear in both files, and `test/unit/studio.test.ts` fails if they drift apart. The two cursors are not scrubbed: each beat gives them one target in `app/stage.css`, and they glide to it. Below 64rem (phones and tablets) it pins without scrubbing: the sheet, the four steps and the active step's words hold under the header while the scroll walks the beats one at a time, and a tapped step scrolls to its beat. The sheet is sized from the height the words leave. It pins from 360px wide and 39rem tall (52rem on a tablet); a smaller window, or reduced motion, gets the still layout with tap steps. A window that loaded too small stays that way until its width changes, so a phone's toolbar sliding away cannot start a pin mid-scroll. The pin on a phone bends AD-06, which asks for a still scene there. Without JavaScript the finished frame shows with all four steps.
 
 The gate figures shown inside it are typed by hand in `lib/build.ts`. Measure again before changing them, and after any change that could move them.
 
 ### The phone menu and the questions
 
-Both use the browser's own control: the menu is a `popover`, each question a `<details>`, so Escape, focus and open state need no script. The menu box stays rendered while closed (hidden by `visibility`) so it can be seen leaving, and the button under the list is its backdrop. The answers animate grid rows on `::details-content`, the site's one animation of layout; a browser without that pseudo-element, or a visitor who prefers reduced motion, gets the plain toggle.
+The phone menu is a sheet hung from the header. `public/studio.js` marks `<html>` with `data-menu-open`, holds the page still and makes everything behind the header `inert`; `app/globals.css` moves it with transforms and opacity, and it stays rendered while closed (hidden by `visibility`) so it can be seen leaving. The button under the list is its backdrop. Without the script the same markup is a native `popover`, which `studio.js` removes when it starts. Each question is a `<details>`, so its state and keyboard need no script. The answers animate grid rows on `::details-content`, the site's one animation of layout; a browser without that pseudo-element, or a visitor who prefers reduced motion, gets the plain toggle.
 
 ### The preview windows
 
