@@ -111,7 +111,7 @@ test.describe('/contact', () => {
 
   test('says when to expect a reply, and where the studio works', async ({ page }) => {
     await page.goto('/contact');
-    await expect(page.getByRole('main')).toContainText('You’ll hear back within one business day');
+    await expect(page.getByRole('main')).toContainText('You’ll hear back within 3 business days');
     await expect(page.getByRole('complementary')).toContainText(SERVICE_AREA);
     await expect(page.getByRole('complementary')).toContainText('Prefer email?');
   });
@@ -142,11 +142,14 @@ test.describe('copy and structure', () => {
     expect(JSON.stringify(faq)).toContain('Most small-business sites launch in 3 to 6 weeks.');
   });
 
-  test('/about names both founders in full and adds no photo placeholder', async ({ page }) => {
+  test('/about names both people in full with their titles and adds no photo placeholder', async ({ page }) => {
     await page.goto('/about');
-    const founders = page.getByRole('region', { name: 'The founders' });
-    await expect(founders.locator('dt')).toHaveText(['Zeke Mitry', 'Andrew Mitry']);
-    await expect(founders.locator('dd')).toHaveCount(2);
+    const team = page.getByRole('region', { name: 'The team' });
+    await expect(team.locator('dt')).toHaveText(['Zeke Mitry', 'Andrew Mitry']);
+    await expect(team.locator('dd')).toHaveText([
+      'Founder & Lead Engineer. Designs and builds each site and handles client inquiries.',
+      'Technical Advisor. Advises on cloud architecture, security, hosting, and long-term reliability.',
+    ]);
     await expect(page.locator('main img')).toHaveCount(0);
   });
 
@@ -162,12 +165,12 @@ test.describe('copy and structure', () => {
 });
 
 test.describe('crawler files survive the build', () => {
-  test('llms.txt names the studio and founders in full and states the service area', async ({ request }) => {
+  test('llms.txt names the studio and its people in full and states the service area', async ({ request }) => {
     const response = await request.get('/llms.txt');
     expect(response.status()).toBe(200);
     const text = await response.text();
     expect(text.startsWith('# InnoCloud Web Studio\n')).toBe(true);
-    for (const expected of ['Zeke Mitry', 'Andrew Mitry', 'zeke@innocloud.com', SERVICE_AREA, 'Custom-scoped after a discovery call', 'Pittsburgh, PA']) {
+    for (const expected of ['Zeke Mitry, Founder & Lead Engineer', 'Andrew Mitry, Technical Advisor', 'zeke@innocloud.com', SERVICE_AREA, 'Custom-scoped after a discovery call', 'Pittsburgh, PA']) {
       expect(text, expected).toContain(expected);
     }
     expect(text).not.toMatch(PHONE);

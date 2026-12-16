@@ -26,11 +26,9 @@ describe('the site-wide ProfessionalService JSON-LD', () => {
     expect(parsed.email).toBe('zeke@innocloud.com');
   });
 
-  it('lists both founders as people, by full name', () => {
-    expect(parsed.founder).toEqual([
-      { '@type': 'Person', name: 'Zeke Mitry', jobTitle: 'Founder' },
-      { '@type': 'Person', name: 'Andrew Mitry', jobTitle: 'Founder' },
-    ]);
+  it('lists Zeke as the founder and Andrew as a member and technical advisor, by full name', () => {
+    expect(parsed.founder).toEqual([{ '@type': 'Person', name: 'Zeke Mitry', jobTitle: 'Founder & Lead Engineer' }]);
+    expect(parsed.member).toEqual([{ '@type': 'Person', name: 'Andrew Mitry', jobTitle: 'Technical Advisor' }]);
     expect(FOUNDERS.map((person) => person.name)).toEqual(['Zeke Mitry', 'Andrew Mitry']);
   });
 

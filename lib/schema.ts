@@ -1,5 +1,7 @@
 import { DESCRIPTION, FOUNDERS, SAME_AS, SITE } from './site';
 
+const personNode = (person: (typeof FOUNDERS)[number]) => ({ '@type': 'Person', name: person.name, jobTitle: person.title });
+
 /**
  * The one site-wide JSON-LD block: who the studio is, where it works and what it knows.
  * Deliberately has no street address, telephone or price range: none is published, and none may be invented.
@@ -14,7 +16,8 @@ export const PROFESSIONAL_SERVICE = {
   url: SITE.url,
   email: SITE.email,
   description: DESCRIPTION,
-  founder: FOUNDERS.map((person) => ({ '@type': 'Person', name: person.name, jobTitle: 'Founder' })),
+  founder: FOUNDERS.filter((person) => person.founder).map(personNode),
+  member: FOUNDERS.filter((person) => !person.founder).map(personNode),
   address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: 'US' },
   areaServed: [
     { '@type': 'City', name: 'Pittsburgh' },

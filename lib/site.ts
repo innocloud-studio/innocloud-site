@@ -20,14 +20,24 @@ export const SERVICE_AREA = 'We work with businesses across Pittsburgh and Alleg
 export const SAME_AS = ['https://github.com/innocloud-studio'] as const;
 
 /**
- * The two founders, as /about, content/llms.txt and the structured data name them.
- * The role lines are plain drafts built from what the site already says about the studio (the people who design and
- * engineer your site, replies from zeke@, direct support after launch). Nothing in the repo records who does what, so
- * confirm the wording with both founders, then edit it here: /about, llms.txt and the structured data all follow.
+ * The two people behind the studio, as /about and the structured data name them (the name is historical: only Zeke is a
+ * founder). Zeke is the founder and lead engineer; Andrew is the technical advisor. Titles and descriptions were
+ * confirmed in the founder review. `founder` decides whether the structured data lists a person under `founder` or
+ * `member`. content/llms.txt is plain text and repeats these lines by hand, so change it with this list.
  */
 export const FOUNDERS = [
-  { name: 'Zeke Mitry', role: 'Founder. Designs and engineers each site and handles new inquiries.' },
-  { name: 'Andrew Mitry', role: 'Founder. Designs and engineers each site with Zeke and supports clients after launch.' },
+  {
+    name: 'Zeke Mitry',
+    title: 'Founder & Lead Engineer',
+    bio: 'Designs and builds each site and handles client inquiries.',
+    founder: true,
+  },
+  {
+    name: 'Andrew Mitry',
+    title: 'Technical Advisor',
+    bio: 'Advises on cloud architecture, security, hosting, and long-term reliability.',
+    founder: false,
+  },
 ] as const;
 
 /** `preview` unless a build says otherwise, so a forgotten variable never gets a site indexed. */

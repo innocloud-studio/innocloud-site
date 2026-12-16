@@ -5,7 +5,7 @@ import { PROJECT_TYPES, SERVICE_AREA, SITE, TURNSTILE_SITE_KEY } from '@/lib/sit
 
 export const metadata: Metadata = {
   title: 'Start a Website Project in Pittsburgh',
-  description: `Start a website project with ${SITE.studio} in Pittsburgh. Send a short inquiry or email ${SITE.email}. You will hear back within one business day.`,
+  description: `Start a website project with ${SITE.studio} in Pittsburgh. Send a short inquiry or email ${SITE.email}. You will hear back within 3 business days.`,
   alternates: { canonical: '/contact' },
 };
 
@@ -16,7 +16,7 @@ export default function ContactPage() {
     <>
       <PageIntro label="Project inquiry" title="Start a project.">
         <p className="lead">Tell us what you do and what the website needs to do. The reply comes from {SITE.email}.</p>
-        <p>You’ll hear back within one business day, whether you use the form or email.</p>
+        <p>You’ll hear back within 3 business days, whether you use the form or email.</p>
       </PageIntro>
 
       <section className="section section--flush" aria-labelledby="form-heading">

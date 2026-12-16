@@ -6,7 +6,7 @@ import { FOUNDERS, SERVICE_AREA } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'About Our Pittsburgh Web Design Studio',
   description:
-    'InnoCloud Web Studio is a father-and-son web design studio in Pittsburgh, Pennsylvania, founded by Zeke Mitry and Andrew Mitry.',
+    'InnoCloud Web Studio is a father-and-son web design studio in Pittsburgh, Pennsylvania, founded by Zeke Mitry, with Andrew Mitry as technical advisor.',
   alternates: { canonical: '/about' },
 };
 
@@ -31,16 +31,18 @@ export default function AboutPage() {
         <p>We build the way we would want a site built for ourselves: plain words, fast pages and nothing you can’t take with you.</p>
         <p>{SERVICE_AREA}</p>
       </PageIntro>
-      <section className="section section--flush" aria-labelledby="founders-heading">
+      <section className="section section--flush" aria-labelledby="team-heading">
         <div className="wrap split">
-          <h2 id="founders-heading" className="t-display split__lead">
-            The founders
+          <h2 id="team-heading" className="t-display split__lead">
+            The team
           </h2>
           <dl className="split__body principles">
             {FOUNDERS.map((person) => (
               <div className="principles__row" key={person.name}>
                 <dt className="t-title">{person.name}</dt>
-                <dd>{person.role}</dd>
+                <dd>
+                  {person.title}. {person.bio}
+                </dd>
               </div>
             ))}
           </dl>

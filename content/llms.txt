@@ -6,9 +6,9 @@ Contact: zeke@innocloud.com
 
 Service area: We work with businesses across Pittsburgh and Allegheny County, and remotely anywhere in the US.
 
-## Founders
-- Zeke Mitry: Founder. Designs and engineers each site and handles new inquiries.
-- Andrew Mitry: Founder. Designs and engineers each site with Zeke and supports clients after launch.
+## Team
+- Zeke Mitry, Founder & Lead Engineer: Designs and builds each site and handles client inquiries.
+- Andrew Mitry, Technical Advisor: Advises on cloud architecture, security, hosting, and long-term reliability.
 
 ## Services
 - Custom Build: architecture, design, static and edge engineering, accessibility, search basics and structured data. Custom-scoped after a discovery call.
