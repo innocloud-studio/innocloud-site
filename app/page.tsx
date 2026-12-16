@@ -24,7 +24,7 @@ const FAQ_PAGE = {
 const PROOF = [
   // Measured 2026-12-15 with the studio gate's mobile profile (Slow 4G, 4x CPU, 375x812): LCP 1.35 to 1.65 s over three
   // runs, performance 99 to 100. Measure again before tightening this.
-  { outcome: 'Loads in under 2 seconds on slow mobile data', support: '99–100 Lighthouse performance on a simulated slow 4G phone' },
+  { outcome: 'Loads in under 2 seconds on slow mobile data', support: '99–100 Lighthouse performance on slow 4G' },
   { outcome: 'No plugins to patch', support: 'Cloudflare edge · No framework runtime' },
   {
     outcome: 'Your domain and code stay yours',

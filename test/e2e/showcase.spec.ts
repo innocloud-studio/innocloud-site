@@ -252,7 +252,7 @@ test('the hero says what an owner gets in plain words, with the fact behind each
     'You talk to the people who build it',
   ]);
   await expect(page.locator('.hero dd')).toHaveText([
-    '99–100 Lighthouse performance on a simulated slow 4G phone',
+    '99–100 Lighthouse performance on slow 4G',
     'Cloudflare edge · No framework runtime',
     '100% client-owned · Zero lock-in',
     'Pittsburgh, PA · Father & son',
