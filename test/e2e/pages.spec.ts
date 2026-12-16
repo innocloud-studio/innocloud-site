@@ -143,7 +143,7 @@ test('the production build is indexable and publishes its metadata', async ({ pa
   const types = await page
     .locator('script[type="application/ld+json"]')
     .evaluateAll((all) => all.map((s) => JSON.parse(s.textContent ?? '{}')['@type']));
-  expect(types.sort()).toEqual(['FAQPage', 'Organization']);
+  expect(types.sort()).toEqual(['FAQPage', 'ProfessionalService']);
   expect(await (await request.get('/robots.txt')).text()).toContain('Allow: /');
   expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://innocloud.com/contact</loc>');
   expect((await request.get('/llms.txt')).status()).toBe(200);
@@ -171,18 +171,18 @@ test('every page footer and the about page use the studio name', async ({ page }
     expect(await page.content(), route).not.toMatch(/Zeke (&|&amp;|and) Dad/);
   }
   await page.goto('/about');
-  await expect(page.getByRole('main')).toContainText('InnoCloud Web Studio is Zeke & Andrew, father and son');
+  await expect(page.getByRole('main')).toContainText('InnoCloud Web Studio is Zeke Mitry and Andrew Mitry, father and son');
 });
 
 test('titles the home page for local search and each inner page after itself, in social tags too', async ({ page }) => {
   for (const [route, title] of [
-    ['/', 'InnoCloud — Pittsburgh Web Design & Custom Websites'],
-    ['/work', 'Work — InnoCloud'],
-    ['/services', 'Services — InnoCloud'],
-    ['/about', 'About — InnoCloud'],
-    ['/contact', 'Contact — InnoCloud'],
-    ['/privacy', 'Privacy — InnoCloud'],
-    ['/no-such-page', 'Page not found — InnoCloud'],
+    ['/', 'Pittsburgh Web Design & Custom Websites — InnoCloud Web Studio'],
+    ['/work', 'Web Design Work from a Pittsburgh Studio — InnoCloud Web Studio'],
+    ['/services', 'Website Design and Managed Hosting in Pittsburgh — InnoCloud Web Studio'],
+    ['/about', 'About Our Pittsburgh Web Design Studio — InnoCloud Web Studio'],
+    ['/contact', 'Start a Website Project in Pittsburgh — InnoCloud Web Studio'],
+    ['/privacy', 'Privacy — InnoCloud Web Studio'],
+    ['/no-such-page', 'Page not found — InnoCloud Web Studio'],
   ] as const) {
     await page.goto(route);
     await expect(page, route).toHaveTitle(title);

@@ -2,7 +2,7 @@ const ROWS = [
   {
     topic: 'Speed',
     theirs: 'A platform or server assembles the page, then theme and app scripts load on top.',
-    ours: 'Pages are built ahead of time and served from Cloudflare’s edge. This site scores 100 in our Lighthouse lab runs.',
+    ours: 'Pages are built ahead of time and served from Cloudflare’s edge. This site scores 99–100 for Lighthouse performance in our lab runs.',
   },
   {
     topic: 'Maintenance & security',

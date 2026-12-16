@@ -7,6 +7,18 @@ Captured 42 screenshots of 6 route(s) at 1280x800 and 375x812 from http://127.0.
 
 The first Pass 2 run raised one flag, AD-06 stacked text on the drafting table: the page layer and the drawer layer met on the same line. Q8 fixed it, and the run above is clean.
 
+## Pass 8 — launch audit polish (2026-12-15)
+
+Copy, naming and structured data, plus two layout-visible changes: the home title block now leads with outcomes, and /about has a founders ledger. Captured at 1280x800 and 390x844 against `wrangler dev` (production build) with reduced motion, and read: `/` fold, studio block and opened FAQ answer, `/about` and `/contact` full page, `/services` and `/work` folds, and the footer. Zero console errors and no sideways scroll at either size. The gate result for this pass is in the PR description.
+
+| # | Flaw | Fix | Checked on |
+|---|---|---|---|
+| Q45 | "Loads in about a second on a phone" overstated the measured speed: Lighthouse mobile (Slow 4G, 4x CPU, 375x812) gave LCP 1.35 to 1.65 s over three runs | the claim now reads "under 2 seconds on slow mobile data", with the measured score range as its support line | `lcp.mjs` run on the production build; `showcase.spec.ts` |
+| Q46 | at 390px the proof line "Zero lock-in" broke between "Zero" and "lock-in" | the phrase is kept whole | `/` fold at 390 |
+| Q47 | the founders ledger needed to sit under the intro without a new card row or a photo box | reuses the `principles` hairline ledger, no new CSS | `/about` at 1280 and 390 |
+
+Not changed on purpose: the Specimen's four Lighthouse dials are fixed at 100, while the gate measured Best Practices at 96 on a local origin (the analytics beacon's refused request). Raised in the PR for the studio to decide.
+
 ## Pass 7 — pinned drafting table and menu sheet on phones (2026-12-14)
 
 Asked for by the studio after testing on a real phone. The 42 captures were regenerated against `wrangler dev` (production build, port 8795) and read as contact sheets. Also read: the pinned table at 375x624, 375x667, 390x844 and 768x1024, and the open menu at 390x664 (light and dark), 375x667 (WebKit) and 667x375. Not re-checked on a physical phone.

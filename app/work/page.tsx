@@ -4,8 +4,8 @@ import { PageIntro } from '@/components/PageIntro';
 import { WorkList } from '@/components/WorkList';
 
 export const metadata: Metadata = {
-  title: 'Work',
-  description: 'Four websites built by InnoCloud that you can open and click through, with what was engineered for each.',
+  title: 'Web Design Work from a Pittsburgh Studio',
+  description: 'Four websites built by InnoCloud Web Studio that you can open and click through, with what was engineered for each.',
   alternates: { canonical: '/work' },
 };
 

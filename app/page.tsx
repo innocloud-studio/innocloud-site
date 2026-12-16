@@ -10,7 +10,7 @@ import { SectionIndex } from '@/components/SectionIndex';
 import { ArrowRight } from '@/components/Arrow';
 import { WorkList } from '@/components/WorkList';
 import { FAQ } from '@/lib/faq';
-import { IS_PRODUCTION, SITE } from '@/lib/site';
+import { IS_PRODUCTION, SERVICE_AREA, SITE } from '@/lib/site';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -20,21 +20,23 @@ const FAQ_PAGE = {
   mainEntity: FAQ.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
 };
 
-/** The drawing-sheet title block: what an owner gets, each with the fact behind it. */
+/** The drawing-sheet title block: what an owner gets in plain words first, then the fact behind it. */
 const PROOF = [
-  { claim: 'Built for Speed', proof: '100/100 Lighthouse scores' },
-  { claim: 'Zero Plugin Bloat', proof: 'Cloudflare Global Edge · No plugins' },
+  // Measured 2026-12-15 with the studio gate's mobile profile (Slow 4G, 4x CPU, 375x812): LCP 1.35 to 1.65 s over three
+  // runs, performance 99 to 100. Measure again before tightening this.
+  { outcome: 'Loads in under 2 seconds on slow mobile data', support: '99–100 Lighthouse performance on slow 4G' },
+  { outcome: 'No plugins to patch', support: 'Cloudflare edge · No framework runtime' },
   {
-    claim: (
+    outcome: 'Your domain and code stay yours',
+    support: (
       <>
-        100% <span className="nowrap">Client-Owned</span>
+        <span className="nowrap">100% client-owned</span> · <span className="nowrap">Zero lock-in</span>
       </>
     ),
-    proof: 'Your domain, your code, zero lock-in',
   },
   {
-    claim: 'Direct Local Partners',
-    proof: (
+    outcome: 'You talk to the people who build it',
+    support: (
       <>
         {SITE.city}, {SITE.region} · <span className="nowrap">Father &amp; son</span>
       </>
@@ -68,8 +70,8 @@ export default function HomePage() {
           <dl className="titleblock split__body" aria-label="What you get">
             {PROOF.map((item, index) => (
               <div className="titleblock__cell" key={index}>
-                <dt className="titleblock__value">{item.claim}</dt>
-                <dd className="titleblock__note muted">{item.proof}</dd>
+                <dt className="titleblock__value">{item.outcome}</dt>
+                <dd className="titleblock__note muted">{item.support}</dd>
               </div>
             ))}
           </dl>
@@ -146,6 +148,7 @@ export default function HomePage() {
             <p className="lead">
               You work directly with the people who design and engineer your site. No agency hand-offs and no bloated retainer.
             </p>
+            <p className="muted">{SERVICE_AREA}</p>
             <a className="text-link" href="/about">
               About the studio
               <ArrowRight />

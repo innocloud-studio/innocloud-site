@@ -6,8 +6,9 @@ import { PageIntro } from '@/components/PageIntro';
 import { Process } from '@/components/Process';
 
 export const metadata: Metadata = {
-  title: 'Services',
-  description: 'Custom website builds and managed hosting and care from InnoCloud, a Pittsburgh studio. Scoped after a discovery call.',
+  title: 'Website Design and Managed Hosting in Pittsburgh',
+  description:
+    'Custom website design and managed hosting and care from InnoCloud Web Studio in Pittsburgh. Scoped after a discovery call.',
   alternates: { canonical: '/services' },
 };
 
@@ -16,10 +17,10 @@ export default function ServicesPage() {
     <>
       <PageIntro label="Services and process" title="Built right, then looked after.">
         <p className="lead">
-          Two engagement models. Both are scoped to your site after a brief discovery call, and both leave you owning your domain.
+          Two ways to work. Both are scoped to your site after a brief discovery call, and both leave you owning your domain.
         </p>
       </PageIntro>
-      <section className="section section--flush" aria-label="Engagement models">
+      <section className="section section--flush" aria-label="Two ways to work">
         <div className="wrap">
           <Engagements level={2} />
         </div>
