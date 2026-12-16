@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { JsonLd } from '@/components/JsonLd';
-import { ANALYTICS_BEACON, IS_PRODUCTION, SITE } from '@/lib/site';
+import { PROFESSIONAL_SERVICE } from '@/lib/schema';
+import { ANALYTICS_BEACON, DESCRIPTION, IS_PRODUCTION, SITE } from '@/lib/site';
 import { display, mono, sans } from './fonts';
 import './styles/tokens.css';
 import './styles/brand.tokens.css';
@@ -12,14 +13,11 @@ import './stage.css';
 import './studio.css';
 import './motion.scroll.css';
 
-const DESCRIPTION =
-  'InnoCloud is a father-and-son web studio in Pittsburgh. Hand-engineered websites built for speed and long life, on a domain you own.';
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'InnoCloud — Pittsburgh Web Design & Custom Websites', template: '%s — InnoCloud' },
+  title: { default: `Pittsburgh Web Design & Custom Websites — ${SITE.studio}`, template: `%s — ${SITE.studio}` },
   description: DESCRIPTION,
-  openGraph: { type: 'website', siteName: SITE.name, locale: 'en_US', images: ['/og.png'] },
+  openGraph: { type: 'website', siteName: SITE.studio, locale: 'en_US', images: ['/og.png'] },
   robots: IS_PRODUCTION ? { index: true, follow: true } : { index: false, follow: false },
 };
 
@@ -28,17 +26,6 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   colorScheme: 'light dark',
-};
-
-const ORGANIZATION = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: SITE.name,
-  alternateName: SITE.studio,
-  url: SITE.url,
-  email: SITE.email,
-  description: DESCRIPTION,
-  address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: 'US' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -60,7 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {IS_PRODUCTION ? (
           <script defer src={ANALYTICS_BEACON.src} data-cf-beacon={ANALYTICS_BEACON.data} />
         ) : null}
-        {IS_PRODUCTION ? <JsonLd data={ORGANIZATION} /> : null}
+        {IS_PRODUCTION ? <JsonLd data={PROFESSIONAL_SERVICE} /> : null}
       </body>
     </html>
   );

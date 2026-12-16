@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { CopyEmail } from '@/components/CopyEmail';
 import { PageIntro } from '@/components/PageIntro';
-import { PROJECT_TYPES, SITE, TURNSTILE_SITE_KEY } from '@/lib/site';
+import { PROJECT_TYPES, SERVICE_AREA, SITE, TURNSTILE_SITE_KEY } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Contact',
-  description: `Start a project with InnoCloud. Send a short inquiry or email ${SITE.email}.`,
+  title: 'Start a Website Project in Pittsburgh',
+  description: `Start a website project with ${SITE.studio} in Pittsburgh. Send a short inquiry or email ${SITE.email}. You will hear back within one business day.`,
   alternates: { canonical: '/contact' },
 };
 
@@ -16,6 +16,7 @@ export default function ContactPage() {
     <>
       <PageIntro label="Project inquiry" title="Start a project.">
         <p className="lead">Tell us what you do and what the website needs to do. The reply comes from {SITE.email}.</p>
+        <p>You’ll hear back within one business day, whether you use the form or email.</p>
       </PageIntro>
 
       <section className="section section--flush" aria-labelledby="form-heading">
@@ -79,10 +80,11 @@ export default function ContactPage() {
                 </p>
               </div>
 
-              {/* Honeypot: people never see or reach it, form-filling bots do. */}
+              {/* Honeypot: people never see or reach it, form-filling bots do. Hidden from assistive technology on the
+                  wrapper and on the field itself, and out of the tab order. */}
               <div className="field-trap" aria-hidden="true">
                 <label htmlFor="fax">Fax</label>
-                <input id="fax" name="fax" type="text" tabIndex={-1} autoComplete="off" />
+                <input id="fax" name="fax" type="text" tabIndex={-1} aria-hidden="true" autoComplete="off" />
               </div>
 
               {TURNSTILE_SITE_KEY ? <div className="turnstile-slot" data-sitekey={TURNSTILE_SITE_KEY} /> : null}
@@ -118,6 +120,7 @@ export default function ContactPage() {
               <li>What is not working today</li>
               <li>Any date you are working toward</li>
             </ul>
+            <p className="muted">{SERVICE_AREA}</p>
           </aside>
         </div>
       </section>

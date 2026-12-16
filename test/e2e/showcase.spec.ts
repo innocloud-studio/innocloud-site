@@ -242,14 +242,19 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('the hero says what an owner gets, with the fact behind each claim', async ({ page }) => {
+test('the hero says what an owner gets in plain words, with the fact behind each claim', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('Custom websites engineered to last.');
-  await expect(page.locator('.hero dt')).toHaveText(['Built for Speed', 'Zero Plugin Bloat', '100% Client-Owned', 'Direct Local Partners']);
+  await expect(page.locator('.hero dt')).toHaveText([
+    'Loads in under 2 seconds on slow mobile data',
+    'No plugins to patch',
+    'Your domain and code stay yours',
+    'You talk to the people who build it',
+  ]);
   await expect(page.locator('.hero dd')).toHaveText([
-    '100/100 Lighthouse scores',
-    'Cloudflare Global Edge · No plugins',
-    'Your domain, your code, zero lock-in',
+    '99–100 Lighthouse performance on a simulated slow 4G phone',
+    'Cloudflare edge · No framework runtime',
+    '100% client-owned · Zero lock-in',
     'Pittsburgh, PA · Father & son',
   ]);
 });

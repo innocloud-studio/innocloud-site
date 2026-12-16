@@ -4,7 +4,7 @@ import { SITE, TURNSTILE_SITE_KEY } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: 'What the InnoCloud website collects when you visit or send an inquiry, and what it does not.',
+  description: 'What the InnoCloud Web Studio website collects when you visit or send an inquiry, and what it does not.',
   alternates: { canonical: '/privacy' },
 };
 

@@ -9,6 +9,27 @@ export const SITE = {
   copyrightYear: 2026,
 } as const;
 
+/** The default meta description. layout.tsx uses it, and so does the structured data. */
+export const DESCRIPTION =
+  'InnoCloud Web Studio is a father-and-son web studio in Pittsburgh. Hand-engineered websites built for speed and long life, on a domain you own.';
+
+/** One sentence, word for word on /, /about, /contact and in content/llms.txt. City and county only: no street address. */
+export const SERVICE_AREA = 'We work with businesses across Pittsburgh and Allegheny County, and remotely anywhere in the US.';
+
+/** Studio profiles outside this site. A URL goes here only once the profile exists and is the studio's own. */
+export const SAME_AS = ['https://github.com/innocloud-studio'] as const;
+
+/**
+ * The two founders, as /about, content/llms.txt and the structured data name them.
+ * The role lines are plain drafts built from what the site already says about the studio (the people who design and
+ * engineer your site, replies from zeke@, direct support after launch). Nothing in the repo records who does what, so
+ * confirm the wording with both founders, then edit it here: /about, llms.txt and the structured data all follow.
+ */
+export const FOUNDERS = [
+  { name: 'Zeke Mitry', role: 'Founder. Designs and engineers each site and handles new inquiries.' },
+  { name: 'Andrew Mitry', role: 'Founder. Designs and engineers each site with Zeke and supports clients after launch.' },
+] as const;
+
 /** `preview` unless a build says otherwise, so a forgotten variable never gets a site indexed. */
 export const IS_PRODUCTION = process.env.NEXT_PUBLIC_SITE_ENV === 'production';
 

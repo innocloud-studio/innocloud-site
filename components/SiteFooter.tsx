@@ -8,9 +8,9 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap site-footer__grid">
         <div>
-          <p className="t-title site-footer__name">{SITE.name}</p>
+          <p className="t-title site-footer__name">{SITE.studio}</p>
           <p className="muted">
-            {SITE.studio} · {SITE.city}, {SITE.region}
+            {SITE.city}, {SITE.region}
           </p>
           <ul className="site-footer__list">
             <li className="email-row">
@@ -33,7 +33,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <p className="label muted site-footer__legal">
-          © {SITE.copyrightYear} {SITE.name}
+          © {SITE.copyrightYear} {SITE.studio}
         </p>
       </div>
     </footer>

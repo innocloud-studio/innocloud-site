@@ -10,7 +10,7 @@ export const FAQ = [
   },
   {
     q: 'How long does a project take?',
-    a: 'It depends on the number of pages, any booking or admin features, and how quickly photos and wording are ready. We agree on a timeline as part of the scope, after the discovery call.',
+    a: 'Most small-business sites launch in 3 to 6 weeks. The exact timeline depends on the number of pages, any booking or admin features, and how quickly photos and wording are ready. We agree on it as part of the scope, after the discovery call.',
   },
   {
     q: 'Can I edit the content myself?',
