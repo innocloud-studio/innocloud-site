@@ -1,5 +1,7 @@
 import { PROJECT_TYPES, SITE } from '../lib/site';
 import type { Env } from './env';
+import { timedFetch } from './http';
+import { log } from './log';
 import { sendInquiryEmail, type Inquiry } from './mailer';
 import { createRateLimiter } from './rate-limit';
 import { json, redirect } from './respond';
@@ -69,10 +71,9 @@ function validate(body: Record<string, unknown>): { inquiry: Inquiry; fields: st
 /** null when the check could not be made. */
 async function verifyTurnstile(secret: string, token: string, ip: string): Promise<boolean | null> {
   try {
-    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    const response = await timedFetch('turnstile', 'https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-      signal: AbortSignal.timeout(8000),
     });
     return ((await response.json()) as { success?: boolean }).success === true;
   } catch {
@@ -91,8 +92,12 @@ export async function handleContact(request: Request, env: Env): Promise<Respons
   /** A browser posting the plain form gets a page back; the script gets JSON. */
   const reply = (status: number, hash: string, body: object, headers?: Record<string, string>) =>
     isForm ? redirect(`/contact#${hash}`) : json(body, status, headers);
-  const refuse = (status: number, code: string, message: string, extra: object = {}, headers?: Record<string, string>) =>
-    reply(status, status === 400 ? 'invalid' : 'not-sent', { ok: false, code, message, ...extra }, headers);
+  // Logs carry the outcome and Cloudflare's request ID, never the visitor's name, email, message or IP address.
+  const ray = request.headers.get('CF-Ray') ?? undefined;
+  const refuse = (status: number, code: string, message: string, extra: object = {}, headers?: Record<string, string>) => {
+    log(status >= 500 ? 'error' : 'warn', 'contact.refused', { code, status, ray });
+    return reply(status, status === 400 ? 'invalid' : 'not-sent', { ok: false, code, message, ...extra }, headers);
+  };
 
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   const window = allow(ip);
@@ -109,7 +114,10 @@ export async function handleContact(request: Request, env: Env): Promise<Respons
   if (!body) return refuse(400, 'bad_request', `We could not read that submission. ${EMAIL_US}`);
 
   // Honeypot: tell the bot it worked and do nothing.
-  if (line(body.fax)) return reply(200, 'sent', { ok: true });
+  if (line(body.fax)) {
+    log('info', 'contact.honeypot', { ray });
+    return reply(200, 'sent', { ok: true });
+  }
 
   const { inquiry, fields } = validate(body);
   if (fields.length) return refuse(400, 'invalid', 'Please fix the highlighted fields.', { fields });
@@ -122,7 +130,10 @@ export async function handleContact(request: Request, env: Env): Promise<Respons
   }
 
   const delivery = await sendInquiryEmail(inquiry, env);
-  if (delivery.status === 'sent') return reply(200, 'sent', { ok: true });
+  if (delivery.status === 'sent') {
+    log('info', 'contact.sent', { ray });
+    return reply(200, 'sent', { ok: true });
+  }
   if (delivery.status === 'not_configured') {
     return refuse(503, 'delivery_not_enabled', `Online delivery is not switched on yet, so nothing was sent. ${EMAIL_US}`);
   }

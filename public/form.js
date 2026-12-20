@@ -86,6 +86,9 @@ if (form) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(data),
+        // The Worker gives up on its own calls after 8 seconds each (worker/http.ts); this outlasts both, so a hung
+        // request ends in the message and ready-made email below instead of a button that stays disabled.
+        ...(typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(20000) } : {}),
       });
       const result = await response.json().catch(() => ({}));
       if (response.ok && result.ok) {

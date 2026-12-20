@@ -14,4 +14,6 @@ export interface Env extends MailerEnv {
   /** Set only after the site key is in the built page (see README "Turnstile"). */
   TURNSTILE_SECRET_KEY?: string;
   CONTACT_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** Git SHA of the deploy, passed by the workflows (`--var COMMIT_SHA:<sha>`). /api/health reports it. */
+  COMMIT_SHA?: string;
 }
