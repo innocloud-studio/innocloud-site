@@ -111,7 +111,34 @@ test('the privacy page describes the analytics the site loads', async ({ page })
   await expect(main).toContainText('Cloudflare Web Analytics');
   await expect(main).toContainText('sets no cookies');
   await expect(main).not.toContainText(/do not use analytics/i);
-  await expect(main).toContainText('Effective December 14, 2026');
+  await expect(main).toContainText('Updated December 21, 2026');
+  await expect(main).not.toContainText(/pending review/i);
+});
+
+test('the privacy page names the people and the city, and publishes no phone or street address', async ({ page }) => {
+  await page.goto('/privacy');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('InnoCloud Web Studio');
+  await expect(main).toContainText('Zeke Mitry (Founder & Lead Engineer)');
+  await expect(main).toContainText('Andrew Mitry (Technical Advisor)');
+  await expect(main).toContainText('Pittsburgh, PA');
+  await expect(main).toContainText('never contain your name, email address, message or IP address');
+  expect(await main.innerText()).not.toMatch(/\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/);
+});
+
+test('/privacy is served without a trailing slash, linked from the footer and listed in the sitemap', async ({ page, request }) => {
+  const response = await request.get('/privacy', { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+});
+
+test('/api/health reports liveness without caching or indexing', async ({ request }) => {
+  const response = await request.get('/api/health');
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({ ok: true, commit: expect.any(String) });
+  expect(response.headers()['cache-control']).toBe('no-store');
+  expect(response.headers()['x-robots-tag']).toContain('noindex');
 });
 
 test('sends the security, caching and indexing headers', async ({ page, request }) => {

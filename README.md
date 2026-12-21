@@ -95,6 +95,12 @@ Order matters: with the secret set and no widget on the page, every submission i
 
 Same-origin check, hidden honeypot field, 16 KB body limit, field validation, and two rate limits (5 per 10 minutes per IP in the Worker's memory; 5 per minute per location through the `CONTACT_LIMITER` binding). Both limits are best-effort, not a global count.
 
+## Health check, logs and timeouts
+
+- `GET /api/health` returns `{"ok":true,"commit":"<sha>"}` and checks no dependency, so it is safe to poll publicly. The deploy workflows pass the commit with `--var COMMIT_SHA:<sha>` (`commit` is `unknown` for a local `wrangler dev`). Point an uptime monitor at it and compare `commit` with `main` to confirm a deploy landed.
+- Worker logs are one JSON line per event (`worker/log.ts`): `contact.sent`, `contact.refused` (with `code` and `status`), `contact.honeypot` and `upstream` (with `label`, `status`, `ms`). They never carry a visitor's name, email, message or IP address, and `/privacy` says so; `test/unit/log.test.ts` fails if they do. Watch them live with `npx wrangler tail --env production`. Workers Logs (`observability` in `wrangler.jsonc`) is not enabled.
+- Every call the Worker makes to another service goes through `timedFetch` (`worker/http.ts`): 8 seconds, then it is abandoned and logged. `public/form.js` gives up after 20 seconds.
+
 ## Cost
 
 $0 a month at a studio site's traffic: static asset requests are free, and `/api/contact` fits in the Workers free tier.

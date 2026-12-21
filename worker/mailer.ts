@@ -5,6 +5,7 @@
  */
 import { PROJECT_TYPES } from '../lib/site';
 import type { MailerEnv } from './env';
+import { timedFetch } from './http';
 
 export interface Inquiry {
   name: string;
@@ -18,12 +19,11 @@ export type Delivery = { status: 'sent' | 'not_configured' | 'failed' };
 
 const DEFAULT_FROM = 'InnoCloud Contact <noreply@innocloud.com>';
 
-function post(url: string, body: object, headers: Record<string, string> = {}): Promise<Response> {
-  return fetch(url, {
+function post(label: string, url: string, body: object, headers: Record<string, string> = {}): Promise<Response> {
+  return timedFetch(label, url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(8000),
   });
 }
 
@@ -44,6 +44,7 @@ export async function sendInquiryEmail(payload: Inquiry, env: MailerEnv): Promis
   if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
     deliver = () =>
       post(
+        'mail.resend',
         'https://api.resend.com/emails',
         {
           from: env.CONTACT_FROM_EMAIL || DEFAULT_FROM,
@@ -56,18 +57,16 @@ export async function sendInquiryEmail(payload: Inquiry, env: MailerEnv): Promis
       );
   } else if (env.CONTACT_WEBHOOK_URL?.startsWith('https://')) {
     const url = env.CONTACT_WEBHOOK_URL;
-    deliver = () => post(url, { ...payload, text: asText(payload) });
+    deliver = () => post('mail.webhook', url, { ...payload, text: asText(payload) });
   } else {
     return { status: 'not_configured' };
   }
 
   try {
-    const response = await deliver();
-    if (response.ok) return { status: 'sent' };
-    // The status is enough to debug; the body can echo what the visitor typed, so it is not logged.
-    console.error(`contact delivery failed with HTTP ${response.status}`);
-  } catch (error) {
-    console.error(`contact delivery failed: ${error instanceof Error ? error.name : 'unknown error'}`);
+    // The status and timing are logged by timedFetch. The response body can echo what the visitor typed, so it is not read.
+    if ((await deliver()).ok) return { status: 'sent' };
+  } catch {
+    // Already logged by timedFetch (timeout or network error).
   }
   return { status: 'failed' };
 }
