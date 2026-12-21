@@ -14,7 +14,7 @@ const PEOPLE = FOUNDERS.map((person) => `${person.name} (${person.title})`);
 export default function PrivacyPage() {
   return (
     <>
-      <PageIntro label="Pending review by Andrew Mitry · Updated December 20, 2026" title="Privacy.">
+      <PageIntro label="Updated December 21, 2026" title="Privacy.">
         <p className="lead">
           The short version: we count visits without cookies, and we use what you type into the project form to reply to you.
         </p>
@@ -24,8 +24,7 @@ export default function PrivacyPage() {
           <div className="split__body prose">
             <h2 className="t-title">Who this covers</h2>
             <p>
-              This website belongs to {SITE.studio} in {SITE.city}, {SITE.region}, run by {PEOPLE[0]} and {PEOPLE[1]}. This page is
-              pending review by {FOUNDERS[1].name}, and it may change once that review is done.
+              This website belongs to {SITE.studio} in {SITE.city}, {SITE.region}, run by {PEOPLE[0]} and {PEOPLE[1]}.
             </p>
             <h2 className="t-title">What the form collects</h2>
             <p>

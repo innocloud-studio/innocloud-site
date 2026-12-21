@@ -111,7 +111,8 @@ test('the privacy page describes the analytics the site loads', async ({ page })
   await expect(main).toContainText('Cloudflare Web Analytics');
   await expect(main).toContainText('sets no cookies');
   await expect(main).not.toContainText(/do not use analytics/i);
-  await expect(page.getByRole('main')).toContainText('Pending review by Andrew Mitry');
+  await expect(main).toContainText('Updated December 21, 2026');
+  await expect(main).not.toContainText(/pending review/i);
 });
 
 test('the privacy page names the people and the city, and publishes no phone or street address', async ({ page }) => {
