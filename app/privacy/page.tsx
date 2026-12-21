@@ -57,8 +57,8 @@ export default function PrivacyPage() {
               address, message or IP address.
             </p>
             <p>
-              Cloudflare, which hosts the site, may keep standard request logs for each visit, which we understand it holds for up to
-              7 days, under its own privacy policy.
+              Cloudflare, which hosts the site, may keep standard request logs for each visit. How long it keeps them is set by its own
+              privacy policy, not by us.
             </p>
             <h2 className="t-title">Analytics and cookies</h2>
             <p>
