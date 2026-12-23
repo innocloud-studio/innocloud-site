@@ -111,7 +111,11 @@ test('the privacy page describes the analytics the site loads', async ({ page })
   await expect(main).toContainText('Cloudflare Web Analytics');
   await expect(main).toContainText('sets no cookies');
   await expect(main).not.toContainText(/do not use analytics/i);
-  await expect(main).toContainText('Updated December 21, 2026');
+  await expect(main).toContainText('Updated December 22, 2026');
+  await expect(main).toContainText('through Resend');
+  await expect(main.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', 'https://resend.com/legal/privacy-policy');
+  await expect(main.getByRole('link', { name: 'data protection and retention details' })).toHaveAttribute('href', 'https://resend.com/security/gdpr');
+  expect(await main.innerText()).not.toMatch(/\b\d+\s+days?\b/i);
   await expect(main).not.toContainText(/pending review/i);
 });
 
