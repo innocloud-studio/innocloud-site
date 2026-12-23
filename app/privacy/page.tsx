@@ -14,7 +14,7 @@ const PEOPLE = FOUNDERS.map((person) => `${person.name} (${person.title})`);
 export default function PrivacyPage() {
   return (
     <>
-      <PageIntro label="Updated December 21, 2026" title="Privacy.">
+      <PageIntro label="Updated December 22, 2026" title="Privacy.">
         <p className="lead">
           The short version: we count visits without cookies, and we use what you type into the project form to reply to you.
         </p>
@@ -35,10 +35,15 @@ export default function PrivacyPage() {
             <p>Only to answer you. We do not sell it, and we do not add you to a mailing list.</p>
             <h2 className="t-title">How it travels</h2>
             <p>
-              The form is sent to our server, which forwards it to our inbox by email through an email delivery provider. If delivery
-              is not available, the form tells you so, the message is not stored, and you can email us instead. When that happens,
-              the form can also build an email from what you typed. That email is made in your browser and sent from your own mail
-              app, not by us.
+              The form is sent to our server, which forwards it to our inbox by email through Resend, an email delivery provider. If
+              delivery is not available, the form tells you so, this site does not store the message, and you can email us instead.
+              When that happens, the form can also build an email from what you typed. That email is made in your browser and sent from
+              your own mail app, not by us.
+            </p>
+            <p>
+              Resend keeps its own record of the email it sends for us, for a period it sets, not us. See Resend&rsquo;s{' '}
+              <a href="https://resend.com/legal/privacy-policy">privacy policy</a> and its{' '}
+              <a href="https://resend.com/security/gdpr">data protection and retention details</a>.
             </p>
             <h2 className="t-title">Spam protection</h2>
             <p>
