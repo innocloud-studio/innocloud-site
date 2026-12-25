@@ -9,32 +9,27 @@ on:
 permissions:
   contents: read
 
+# Deploys queue behind each other; a newer push replaces an older one that is still waiting for approval.
+# rollback.yml has its own group on purpose: a rollback must never wait behind a deploy that is waiting for an approver.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
 jobs:
-  check:
-    name: Verify Build & Security Invariants
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout main
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-
-      - name: Run static site & security checks
-        run: node scripts/check.mjs
+  verify:
+    name: Verify (static checks, typecheck, lint, unit, Chromium e2e)
+    uses: ./.github/workflows/verify.yml
 
   deploy-production:
     name: Deploy to innocloud.com (Human Approval Gate)
-    needs: check
+    needs: verify
     runs-on: ubuntu-latest
     environment: production
     steps:
       - name: Checkout main
         uses: actions/checkout@v5
 
-      - name: Deploy innocloud-web Worker in Cloudflare Account A
+      - name: Deploy innocloud-web Worker to production
         uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "4"
