@@ -15,4 +15,7 @@ next-env.d.ts
 test-results/
 playwright-report/
 gate.json
-review/screens/
+# Local design-review notes and captures stay on the machine that made them.
+review/
+# Plain withheld names for the local test guard (see test/helpers/withheld.ts).
+test/.withheld.local

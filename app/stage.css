@@ -1306,7 +1306,7 @@
 /*
  * The sheet, the four steps and the active step's words share the screen under the header, and the
  * scroll walks the beats while they hold there. This bends AD-06, which asks for a still scene below
- * 768px: the studio asked for it (review/VISUAL-REVIEW.md). A window too short or narrow for all three,
+ * 768px: the studio asked for it (local design review, not committed). A window too short or narrow for all three,
  * or one that asks for less motion, keeps the still layout and its tap steps.
  *
  * These queries decide it, and studio.js reads the result from the computed position. studio.js adds one
