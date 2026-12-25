@@ -1,0 +1,9 @@
+{
+  "_": "SHA-256 of lowercase letters and digits only (apostrophes and spaces removed), with the term length. The repository is public, so names are never written here. Add a term with: printf '%s' \"the name\" | node scripts/withheld-hash.mjs",
+  "terms": [
+    {
+      "len": 6,
+      "sha256": "a9c43be948c5cabd56ef2bacffb77cdaa5eec49dd5eb0cc4129cf3eda5f0e74c"
+    }
+  ]
+}

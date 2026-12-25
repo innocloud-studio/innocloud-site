@@ -20,15 +20,15 @@
   // Per-colo limit on form submissions, on top of the Worker's own in-memory window.
   "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   "env": {
-    // Account B (Zeke's Studio Sandbox — innocloud.net)
+    // Preview (sandbox) deployments, one Worker per pull request. Never indexed.
     "preview": {
       "name": "innocloud-preview",
       "workers_dev": true,
       "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
-      // Optional custom preview route in Account B:
+      // Optional custom preview route on the sandbox zone:
       // "routes": [{ "pattern": "preview.innocloud.net/*", "zone_name": "innocloud.net" }]
     },
-    // Account A (Production — deployed ONLY via GitHub Actions `production` environment)
+    // Production: deployed only by the GitHub Actions `production` environment (approval gate).
     "production": {
       "name": "innocloud-web",
       "workers_dev": false,
@@ -37,7 +37,7 @@
         "watch_dir": ["app", "components", "content", "lib", "public"]
       },
       "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
-      // Custom Domains (innocloud.com, www.innocloud.com) are attached once in Cloudflare Account A.
+      // Custom Domains (innocloud.com, www.innocloud.com) are attached once in the Cloudflare dashboard.
     }
   }
 }

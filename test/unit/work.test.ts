@@ -3,6 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { PROJECTS, SHOT_WIDTHS } from '../../lib/work';
+import { findWithheld } from '../helpers/withheld';
 
 const root = path.resolve(__dirname, '../..');
 const images = fs.readdirSync(path.join(root, 'public/work'));
@@ -42,9 +43,9 @@ describe('the showcase', () => {
     expect([total.summary, ...total.chips, ...total.details].join(' ')).not.toMatch(/portal/i);
   });
 
-  it('mentions no client that has been taken out, and no old count', () => {
+  it('mentions no withheld name (hashed guard, test/withheld.sha256.json), and no old count', () => {
     for (const [rel, text] of shippedText()) {
-      expect(text, rel).not.toMatch(/dragon/i);
+      expect(findWithheld(text), rel).toEqual([]);
       expect(text, rel).not.toMatch(/\bfive (builds|websites|website previews)\b/i);
     }
   });

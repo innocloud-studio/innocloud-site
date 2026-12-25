@@ -1,6 +1,7 @@
 import { PROJECTS } from '../../lib/work';
 import { expect, test } from './fixtures';
 import { frame, resting, settle, state, timing } from './preview';
+import { findWithheld } from '../helpers/withheld';
 
 const HOSTS = ['totalproperty', 'boazfishing', 'mariam', 'charlestoncoptic'].map((slug) => `${slug}.innocloud.net`);
 
@@ -294,13 +295,13 @@ for (const route of ['/', '/work', '/services', '/about']) {
   });
 }
 
-test('no page or agent file names a client that has been taken out', async ({ page, request }) => {
+test('no page or agent file names a withheld client (hashed guard)', async ({ page, request }) => {
   const requested: string[] = [];
   page.on('request', (r) => requested.push(r.url()));
   for (const route of ['/', '/work', '/services', '/about', '/contact', '/privacy']) {
     await page.goto(route, { waitUntil: 'networkidle' });
-    expect(await page.content(), route).not.toMatch(/dragon/i);
+    expect(findWithheld(await page.content()), route).toEqual([]);
   }
-  for (const file of ['/llms.txt', '/sitemap.xml', '/studio.js']) expect(await (await request.get(file)).text(), file).not.toMatch(/dragon/i);
-  expect(requested.filter((url) => /dragon/i.test(url))).toEqual([]);
+  for (const file of ['/llms.txt', '/sitemap.xml', '/studio.js']) expect(findWithheld(await (await request.get(file)).text()), file).toEqual([]);
+  expect(requested.filter((url) => findWithheld(url).length > 0)).toEqual([]);
 });
