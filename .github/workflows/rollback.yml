@@ -3,9 +3,11 @@ name: Rollback Production (innocloud.com)
 # Manual only. Restores an earlier Worker version, and the static assets that version shipped with, at 100% of traffic.
 #
 # Read before using:
-#   - `wrangler rollback` has no --dry-run flag, and it takes effect at once. The only preview here is the pre-flight
-#     step, which reads the version (`wrangler versions view`) and fails if it does not exist. The approval gate on the
-#     `production` environment is the second check.
+#   - A rollback takes effect at once and has no dry run. The only preview here is the pre-flight step, which reads the
+#     version (`wrangler versions view`) and fails if it does not exist. The approval gate on the `production`
+#     environment is the second check.
+#   - If a secret changed since that version, the run stops and nothing changes. To roll back anyway, run
+#     `npx wrangler rollback` on your own machine and answer its question.
 #   - Cloudflare keeps the 100 most recent versions, and may delete versions older than 30 days. A version that is gone
 #     cannot be restored: the pre-flight step fails and nothing changes.
 #   - Pages loaded before the rollback can still request the newer version's assets for a short time.
@@ -95,14 +97,12 @@ jobs:
           npx wrangler deployments status --name "$WORKER" --json > "$RUNNER_TEMP/before.json"
           node scripts/deployment-versions.mjs "$RUNNER_TEMP/before.json" | sed 's/^/before: /'
 
+      # Not `wrangler rollback`: in CI it answers "yes" when secrets changed since that version. This stops instead.
       - name: Roll back
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PROD_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_PROD_ACCOUNT_ID }}
-        run: |
-          # Giving --message skips wrangler's interactive confirmation and message prompts.
-          npx wrangler rollback "$VERSION_ID" --name "$WORKER" --message "$REASON" 2>&1 \
-            | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g'
+        run: node scripts/rollback-deploy.mjs
 
       - name: Verify the active deployment is that version alone, at 100%
         env:

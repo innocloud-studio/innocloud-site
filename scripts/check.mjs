@@ -153,6 +153,10 @@ if (fs.existsSync(path.join(root, '.github/workflows/rollback.yml'))) {
   if (!/^defaults:\n  run:\n    shell: bash$/m.test(rollback)) {
     errors.push('rollback.yml must set `defaults.run.shell: bash`, which turns pipefail on.');
   }
+  // `wrangler rollback` answers "yes" in CI when secrets changed, which can bring a rotated secret back.
+  if (/^(?!\s*#).*\bwrangler rollback\b/m.test(rollback)) {
+    errors.push('rollback.yml must not run `wrangler rollback`: use scripts/rollback-deploy.mjs, which stops on changed secrets.');
+  }
   // On an authentication error wrangler prints the token owner's email to stdout, and the log is public.
   const exposed = rollback
     .replace(/\\\n\s*/g, ' ')
