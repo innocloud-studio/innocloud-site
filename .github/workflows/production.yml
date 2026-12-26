@@ -36,3 +36,26 @@ jobs:
           apiToken: ${{ secrets.CF_PROD_API_TOKEN }}
           accountId: ${{ secrets.CF_PROD_ACCOUNT_ID }}
           command: deploy --env production --var COMMIT_SHA:${{ github.sha }}
+
+  smoke:
+    name: Post-deploy smoke (innocloud.com)
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      # Read-only: pages, headers, sitemap, /api/health and the commit just deployed, the contact route's 415 probe, www redirect.
+      - name: Smoke the live site
+        run: node scripts/sre-smoke.mjs --base https://innocloud.com --profile production --alias innocloud-prod --expect-tag "${{ github.sha }}" --www
+      - name: If it failed
+        if: failure()
+        run: |
+          {
+            echo "### Post-deploy smoke failed"
+            echo
+            echo "The deploy is already live. If users are affected, roll back to the previous deployment in the Cloudflare"
+            echo "dashboard (Workers, innocloud-web, Deployments), then revert the commit on \`main\`."
+          } >> "$GITHUB_STEP_SUMMARY"
