@@ -1709,6 +1709,11 @@
   .draft__track[data-beat='2'] .specimen .cursor--zeke {
     --zy: 15;
   }
+
+  /* Clear of the first row's words, which run a pixel or so wider on some renderers. */
+  .draft__track[data-beat='3'] .specimen .cursor--zeke {
+    --zx: 34;
+  }
 }
 
 /* The narrowest phones: the address and the status word need the sheet number's room. */
