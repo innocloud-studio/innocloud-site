@@ -65,6 +65,15 @@ jobs:
           accountId: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
           command: deploy --env preview --name innocloud-preview-pr-${{ github.event.pull_request.number }} --var COMMIT_SHA:${{ github.event.pull_request.head.sha }}
 
+      # Read-only. A preview must be noindex, hold no sitemap, answer /api/health with this commit, and refuse the contact probe.
+      - name: Smoke the preview
+        if: steps.cf_check.outputs.configured == 'true'
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          node scripts/sre-smoke.mjs --base "$PREVIEW_URL" --profile preview --alias "pr-${{ github.event.pull_request.number }}" \
+            --expect-tag "${{ github.event.pull_request.head.sha }}"
+
       - name: Comment Preview URL on Pull Request
         if: steps.cf_check.outputs.configured == 'true'
         uses: actions/github-script@v8
