@@ -1,0 +1,32 @@
+name: Phone layouts (WebKit)
+
+# Informational. playwright.config.ts runs mobile.spec.ts in WebKit with an iPhone profile, as iOS Safari would draw it.
+# This is a separate workflow because WebKit on a hosted runner can fail for reasons that are not the site's,
+# and a failure here must not block a deploy. Read it as a warning; run `npx playwright test --project=webkit` locally to confirm.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phones-webkit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  webkit:
+    name: WebKit (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --project=webkit

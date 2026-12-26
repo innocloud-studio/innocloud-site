@@ -133,6 +133,10 @@ if (contents['.github/workflows/preview.yml']) {
   if (!contents['.github/workflows/preview.yml'].includes('X-Robots-Tag: noindex, nofollow')) {
     errors.push('preview.yml must inject `X-Robots-Tag: noindex, nofollow` on preview builds.');
   }
+  // The preview workflow, including the PR-closed clean-up, may only ever hold the sandbox credentials.
+  if (/CF_PROD_/.test(contents['.github/workflows/preview.yml'])) {
+    errors.push('preview.yml must not reference CF_PROD_* secrets: previews and their clean-up use the sandbox account only.');
+  }
 }
 
 // 4. HTML baseline meta & accessibility checks. Pages are generated from app/layout.tsx, and CI
