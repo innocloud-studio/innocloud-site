@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A pillar and a half arch in paper on the accent red. Both are 4 units thick on even units, so
+       their straight edges land on whole pixels at 16px. -->
+  <rect width="32" height="32" rx="7" fill="#a93418"/>
+  <path fill="#f3efe6" d="M8 8h4v16H8z"/>
+  <path fill="#f3efe6" d="M24 8a8 8 0 0 0 0 16v-4a4 4 0 0 1 0-8z"/>
+</svg>

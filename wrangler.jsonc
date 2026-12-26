@@ -1,0 +1,43 @@
+{
+  // innocloud.com: Cloudflare Workers Static Assets.
+  // Pages are static files served without running code; the Worker runs only for /api/*.
+  "name": "innocloud-site",
+  "compatibility_date": "2026-12-01",
+  "main": "src/worker.ts",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // The GitHub workflows call `wrangler deploy` without a build step, so Wrangler builds out/ here.
+  // Plain `wrangler dev` and `--env preview` build a noindex site; only `--env production` is indexable.
+  "build": {
+    "command": "node scripts/cf-build.mjs preview",
+    "watch_dir": ["app", "components", "content", "lib", "public"]
+  },
+  // Per-colo limit on form submissions, on top of the Worker's own in-memory window.
+  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "env": {
+    // Preview (sandbox) deployments, one Worker per pull request. Never indexed.
+    "preview": {
+      "name": "innocloud-preview",
+      "workers_dev": true,
+      "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
+      // Optional custom preview route on the sandbox zone:
+      // "routes": [{ "pattern": "preview.innocloud.net/*", "zone_name": "innocloud.net" }]
+    },
+    // Production: deployed only by the GitHub Actions `production` environment (approval gate).
+    "production": {
+      "name": "innocloud-web",
+      "workers_dev": false,
+      "build": {
+        "command": "node scripts/cf-build.mjs production",
+        "watch_dir": ["app", "components", "content", "lib", "public"]
+      },
+      "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
+      // Custom Domains (innocloud.com, www.innocloud.com) are attached once in the Cloudflare dashboard.
+    }
+  }
+}

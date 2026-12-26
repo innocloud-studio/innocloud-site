@@ -1,0 +1,71 @@
+/*
+ * InnoCloud brand layer over the studio tokens (tokens.css is a verbatim copy; do not edit it).
+ * Color literals live only here (AD-01): warm drafting paper, deep ink, one "redline" vermilion.
+ * Contrast is checked in test/unit/build.test.ts for both schemes.
+ */
+:root {
+  --color-canvas: #f3efe6;
+  --color-surface-1: #eae4d6;
+  --color-ink: #1a1815;
+  --color-ink-secondary: #55504a;
+  --color-hairline: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  --color-ink-hover: color-mix(in srgb, var(--color-ink) 84%, var(--color-canvas));
+  --accent: #a93418;
+  --accent-ink: #fdf8f2;
+  --accent-hover: #8d2a12;
+  --color-danger: #9c2d16;
+  --color-success: var(--color-ink);
+
+  /* Off-white inside cards: browser frames, chips and the studio's column of the ledger. */
+  --color-card: #fbf8f1;
+  --color-frame-dot: color-mix(in srgb, var(--color-ink) 26%, transparent);
+  --color-rail: color-mix(in srgb, var(--color-card) 72%, transparent);
+
+  /* The closing band: deep ink, warm paper and a brick-red action, in both schemes. */
+  --band-canvas: #141413;
+  --band-ink: #f3efe6;
+  --band-ink-secondary: #b8b1a4;
+  --band-accent: #a93418;
+  --band-accent-ink: #fdf8f2;
+  --band-accent-hover: #bd3c1d;
+
+  /* Behind the phone menu: the band's near-black, thinned, so it darkens in both schemes. */
+  --color-scrim: color-mix(in srgb, var(--band-canvas) 44%, transparent);
+
+  /* The preview pan: a calm glide, started only once a pointer has rested. */
+  --dur-pan: 6s;
+  --delay-intent: 200ms;
+
+  /* Drafting marks: the redline at half strength, and the keyline on the specimen's ink plate. */
+  --color-redline-faint: color-mix(in srgb, var(--accent) 34%, transparent);
+  --color-grid-line: color-mix(in srgb, var(--color-ink) 11%, transparent);
+  --color-ruler-tick: color-mix(in srgb, var(--color-ink) 34%, transparent);
+  --color-plate-keyline: color-mix(in srgb, var(--color-canvas) 42%, transparent);
+  --border-hairline: 1px solid var(--color-hairline);
+  --border-strong: 1px solid var(--color-hairline-strong);
+  --border-draft: 1px dashed var(--color-hairline-strong);
+
+  --weight-display: 400;
+  --font-serif: var(--font-caslon), ui-serif, serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-canvas: #161512;
+    --color-surface-1: #1f1d19;
+    --color-ink: #eee9df;
+    --color-ink-secondary: #b8b1a4;
+    --shadow-float: 0 8px 24px rgb(0 0 0 / 0.4);
+    --accent: #f08a6c;
+    --accent-ink: #1c0c06;
+    --accent-hover: #f5a48c;
+    --color-danger: #f59c85;
+    --color-card: #282520;
+    /* Deeper than the dark page, so the band still reads as its own surface. */
+    --band-canvas: #0c0c0b;
+    --color-scrim: color-mix(in srgb, var(--band-canvas) 66%, transparent);
+  }
+}

@@ -1,0 +1,225 @@
+/*
+ * studio-design-hub / 02-governing-rules — canonical design tokens (Phase 2).
+ * Single source of truth with its twin file; names and values must match exactly (verified by diff script).
+ * Rules: see 02-governing-rules/README.md. Zero paid dependencies. Inter Variable and Geist are SIL OFL 1.1.
+ */
+
+/* Animatable theme tokens (R-COLOR-09). initial-value mirrors the light theme. */
+@property --color-canvas { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-surface-1 { syntax: "<color>"; inherits: true; initial-value: #f5f5f7; }
+@property --color-surface-2 { syntax: "<color>"; inherits: true; initial-value: #e8e8ed; }
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #1d1d1f; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #1d1d1f; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+
+:root {
+  color-scheme: light;
+
+  /* Color · layer 1 primitives (03-color-and-surface.md R-COLOR-01) */
+  --neutral-0: #ffffff;
+  --neutral-25: #f7f8f8;
+  --neutral-50: #f5f5f7;
+  --neutral-100: #e8e8ed;
+  --neutral-900: #1d1d1f;
+  --neutral-950: #161718;
+  --neutral-975: #0f1011;
+  --neutral-1000: #08090a;
+  --red-600: #c0262c;
+  --red-400: #f34e52;
+  --green-700: #006837;
+  --green-500: #27a644;
+
+  /* Color · layer 2 semantic (R-COLOR-02, R-COLOR-04, R-COLOR-08, R-COLOR-10) */
+  --color-canvas: var(--neutral-0);
+  --color-surface-1: var(--neutral-50);
+  --color-surface-2: var(--neutral-100);
+  --color-ink: var(--neutral-900);
+  --color-ink-secondary: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  --color-ink-tertiary: color-mix(in srgb, var(--color-ink) 64%, transparent);
+  --color-control-border: color-mix(in srgb, var(--color-ink) 56%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --color-hairline: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --color-hairline-faint: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  --color-danger: var(--red-600);
+  --color-success: var(--green-700);
+
+  /* Color · layer 3 theme slots (R-COLOR-06; /admin may override --accent and --accent-ink) */
+  --accent: var(--color-ink);
+  --accent-ink: var(--color-canvas);
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--color-canvas));
+  --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--accent);
+
+  /* Elevation ladder (R-COLOR-07) */
+  --ring-inset: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 11%, transparent);
+  --shadow-float: 0 0 0 1px color-mix(in srgb, var(--color-ink) 2%, transparent), 0 8px 24px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --shadow-modal: 0 8px 28px rgb(0 0 0 / 0.28);
+
+  /* Typography · fluid scale, 375px -> 1280px (02-typography.md R-TYPE-01) */
+  --step--1: clamp(0.75rem, 0.7241rem + 0.1105vw, 0.8125rem);
+  --step-0: clamp(1rem, 0.9741rem + 0.1105vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.0473rem + 0.3315vw, 1.3125rem);
+  --step-2: clamp(1.25rem, 1.1464rem + 0.442vw, 1.5rem);
+  --step-3: clamp(1.5rem, 1.2928rem + 0.884vw, 2rem);
+  --step-4: clamp(1.75rem, 1.232rem + 2.2099vw, 3rem);
+  --step-5: clamp(2.375rem, 1.7017rem + 2.8729vw, 4rem);
+  --step-6: clamp(3rem, 1.7569rem + 5.3039vw, 6rem);
+
+  /* Typography · tracking (R-TYPE-02, R-TYPE-03, R-TYPE-04, R-TYPE-09) */
+  --tracking-display: -0.022em;
+  --tracking-display-compact: -0.011em;
+  --tracking-heading: -0.011em;
+  --tracking-body: 0em;
+  --tracking-tension: -0.04em;
+  --tracking-slide-6: -0.015em;
+  --tracking-slide-5: -0.009em;
+  --tracking-slide-4: -0.003em;
+  --tracking-slide-3: 0.004em;
+  --tracking-slide-2: 0.011em;
+
+  /* Typography · leading, weight, families, measure (R-TYPE-02, R-TYPE-06, R-TYPE-07, R-TYPE-08, R-TYPE-11) */
+  --leading-tight: 1;
+  --leading-display: 1.05;
+  --leading-heading: 1.15;
+  --leading-lead: 1.6;
+  --leading-body: 1.5;
+  --leading-tension: 0.88;
+  --weight-body: 400;
+  --weight-ui: 500;
+  --weight-display: 600;
+  --font-sans: "Inter Variable", "InterVariable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans-alt: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-features-display: "cv01", "ss03";
+  --measure-narrow: 28.875rem;
+  --measure-prose: 39rem;
+
+  /* Grid · containers, columns, breakpoints (01-grid-and-spacing.md R-GRID-01..03; --bp-* are reference values, @media needs literals) */
+  --container-prose: 39rem;
+  --container-page: 64rem;
+  --container-wide: 78.75rem;
+  --container-max: 90rem;
+  --grid-columns: 12;
+  --grid-gutter: 1.25rem;
+  --grid-margin: clamp(1rem, 0.3785rem + 2.6519vw, 2.5rem);
+  --bp-sm: 640px;
+  --bp-md: 1024px;
+  --bp-lg: 1280px;
+
+  /* Spacing · static 4px scale (R-GRID-04) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Spacing · fluid Locomotive pairs, 375px -> 1280px (R-GRID-05) */
+  --space-micro: clamp(0.5rem, 0.3446rem + 0.663vw, 0.875rem);
+  --space-tiny: 1.25rem;
+  --space-small: 1.875rem;
+  --space-medium: 2.5rem;
+  --space-large: clamp(3.25rem, 2.5249rem + 3.0939vw, 5rem);
+  --space-big: clamp(5rem, 3.1872rem + 7.7348vw, 9.375rem);
+  --space-huge: clamp(6.25rem, 3.6602rem + 11.0497vw, 12.5rem);
+  --space-enormous: clamp(8.75rem, 5.9012rem + 12.1547vw, 15.625rem);
+
+  /* Section cadence and chrome (R-GRID-06..08, 05-mobile-touch.md R-MOBILE-02, R-MOBILE-05) */
+  --section-pad-block: clamp(6rem, 5.1713rem + 3.5359vw, 8rem);
+  --section-pad-top: clamp(6rem, 4.3425rem + 7.0718vw, 10rem);
+  --section-pad-bottom-asym: clamp(12.25rem, 11.732rem + 2.2099vw, 13.5rem);
+  --header-h: 4.5rem;
+  --header-h-compact: 4rem;
+  --tap-min: 2.75rem;
+  --tap-primary: 3rem;
+  --action-bar-h: 4rem;
+
+  /* Shape and layers (R-GRID-09, R-GRID-10) */
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-4: 16px;
+  --radius-5: 24px;
+  --radius-6: 28px;
+  --radius-pill: 9999px;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-action-bar: 300;
+  --z-overlay: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+  --z-skip-link: 700;
+
+  /* Motion · easing, duration, stagger, pins (04-motion-physics.md R-MOTION-01..03, R-MOTION-07; R-MOBILE-09) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-instant: 75ms;
+  --dur-fast: 120ms;
+  --dur-ui: 160ms;
+  --dur-ui-slow: 240ms;
+  --dur-ui-max: 320ms;
+  --dur-state: 300ms;
+  --dur-state-slow: 500ms;
+  --dur-exit: 160ms;
+  --dur-reveal: 670ms;
+  --dur-scene: 1400ms;
+  --stagger: 25ms;
+  --stagger-carousel: 50ms;
+  --stagger-max: 250ms;
+  --reveal-distance: 24px;
+  --pin-min: 150vh;
+  --pin-max: 300vh;
+  --pin-max-compact: 200vh;
+}
+
+/* Dark theme (R-COLOR-03): explicit opt-in */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: var(--neutral-1000);
+  --color-surface-1: var(--neutral-975);
+  --color-surface-2: var(--neutral-950);
+  --color-ink: var(--neutral-25);
+  --color-danger: var(--red-400);
+  --color-success: var(--green-500);
+  --ring-inset: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --shadow-modal: 0 2px 32px rgb(0 0 0 / 0.25);
+}
+
+/* Dark theme: follows the OS unless the page forces light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: var(--neutral-1000);
+    --color-surface-1: var(--neutral-975);
+    --color-surface-2: var(--neutral-950);
+    --color-ink: var(--neutral-25);
+    --color-danger: var(--red-400);
+    --color-success: var(--green-500);
+    --ring-inset: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --shadow-modal: 0 2px 32px rgb(0 0 0 / 0.25);
+  }
+}
+
+/* <= 640px (R-TYPE-09 mobile tracking relaxation, R-GRID-08 compact header) */
+@media (max-width: 640px) {
+  :root {
+    --tracking-display: var(--tracking-display-compact);
+    --header-h: var(--header-h-compact);
+  }
+}
+
+/* Reduced motion (R-MOTION-12): scene, reveal and stagger timing collapse to zero */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-reveal: 0ms;
+    --dur-scene: 0ms;
+    --dur-state-slow: 0ms;
+    --stagger: 0ms;
+    --stagger-carousel: 0ms;
+    --reveal-distance: 0px;
+  }
+}

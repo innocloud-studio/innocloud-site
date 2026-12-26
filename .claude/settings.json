@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git switch*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(npm run check)",
+      "Bash(npm run dev)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr status*)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push origin main*)",
+      "Bash(wrangler deploy --env production*)",
+      "Bash(npx wrangler deploy --env production*)",
+      "Bash(wrangler secret delete*)",
+      "Bash(rm -rf*)",
+      "Read(.env*)",
+      "Read(.dev.vars*)",
+      "Read(~/.ssh/**)"
+    ]
+  }
+}
