@@ -135,8 +135,11 @@ jobs:
           accountId: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
           command: delete --name ${{ steps.name.outputs.worker }} --dry-run
 
+      # wrangler deletes the Worker, then lists KV namespaces for leftover assets, which the sandbox token may not do.
+      # So its exit code is not the verdict: "Confirm it is gone" below is.
       - name: Delete the preview Worker
         if: steps.cf_check.outputs.configured == 'true'
+        continue-on-error: true
         uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "4"
