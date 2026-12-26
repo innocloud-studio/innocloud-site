@@ -139,6 +139,30 @@ if (contents['.github/workflows/preview.yml']) {
   }
 }
 
+if (fs.existsSync(path.join(root, '.github/workflows/rollback.yml'))) {
+  const rollback = fs.readFileSync(path.join(root, '.github/workflows/rollback.yml'), 'utf8');
+  if (!rollback.includes('environment: production')) {
+    errors.push('rollback.yml must require `environment: production` approval gate.');
+  }
+  // Inputs reach a shell only through env, never pasted into a script, so a crafted value cannot become a command.
+  const inline = rollback.split('\n').filter((line) => line.includes('${{ inputs.') && !/^\s+[A-Z_]+:\s+\$\{\{ inputs\.[a-z_]+ \}\}\s*$/.test(line));
+  if (inline.length > 0) {
+    errors.push('rollback.yml must pass workflow inputs through env, never inline: ' + inline.length + ' line(s) use ${{ inputs.* }} directly.');
+  }
+  // Without pipefail a step reports the exit status of `sed`, so a failed rollback or check would pass.
+  if (!/^defaults:\n  run:\n    shell: bash$/m.test(rollback)) {
+    errors.push('rollback.yml must set `defaults.run.shell: bash`, which turns pipefail on.');
+  }
+  // On an authentication error wrangler prints the token owner's email to stdout, and the log is public.
+  const exposed = rollback
+    .replace(/\\\n\s*/g, ' ')
+    .split('\n')
+    .filter((line) => /^\s+(if )?npx wrangler /.test(line) && !/> "\$RUNNER_TEMP\/|<email>/.test(line));
+  if (exposed.length > 0) {
+    errors.push('rollback.yml: ' + exposed.length + ' wrangler command(s) print to the log without a file redirect or the email filter.');
+  }
+}
+
 // 4. HTML baseline meta & accessibility checks. Pages are generated from app/layout.tsx, and CI
 // runs this before anything is installed or built, so the source is what gets checked.
 if (contents['app/layout.tsx']) {

@@ -1,0 +1,135 @@
+name: Rollback Production (innocloud.com)
+
+# Manual only. Restores an earlier Worker version, and the static assets that version shipped with, at 100% of traffic.
+#
+# Read before using:
+#   - `wrangler rollback` has no --dry-run flag, and it takes effect at once. The only preview here is the pre-flight
+#     step, which reads the version (`wrangler versions view`) and fails if it does not exist. The approval gate on the
+#     `production` environment is the second check.
+#   - Cloudflare keeps the 100 most recent versions, and may delete versions older than 30 days. A version that is gone
+#     cannot be restored: the pre-flight step fails and nothing changes.
+#   - Pages loaded before the rollback can still request the newer version's assets for a short time.
+#   - A deploy that is still waiting for an approver will deploy the bad commit after this run. Reject it first.
+#   - After the rollback, revert the bad commit on main so the next deploy does not bring it back.
+on:
+  workflow_dispatch:
+    inputs:
+      version_id:
+        description: "Worker version ID (a UUID) to restore. List recent ones: npx wrangler versions list --name innocloud-web"
+        required: true
+        type: string
+      reason:
+        description: "Why, 3 to 100 characters from: letters digits space . , : / _ ( ) # -. No names or emails: this appears in a public log."
+        required: true
+        type: string
+      expect_commit:
+        description: "Optional: the git SHA that version was built from. If set, the smoke test checks /api/health reports it."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# `shell: bash` turns pipefail on. The default shell does not, so a failure piped into `sed` would report success.
+defaults:
+  run:
+    shell: bash
+
+# Its own group, separate from production.yml: a rollback must not queue behind a deploy that is waiting for an approver.
+concurrency:
+  group: production-rollback
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Check the inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate
+        env:
+          VERSION_ID: ${{ inputs.version_id }}
+          REASON: ${{ inputs.reason }}
+          EXPECT_COMMIT: ${{ inputs.expect_commit }}
+          REF: ${{ github.ref }}
+        run: |
+          [ "$REF" = "refs/heads/main" ] || { echo "::error::Run this workflow from main."; exit 1; }
+          [[ "$VERSION_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "::error::version_id must be a lowercase UUID."; exit 1; }
+          [[ "$REASON" =~ ^[A-Za-z0-9\ .,:/_\(\)#-]{3,100}$ ]] || { echo "::error::reason must be 3 to 100 characters from: letters digits space . , : / _ ( ) # -"; exit 1; }
+          if [ -n "$EXPECT_COMMIT" ]; then [[ "$EXPECT_COMMIT" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::expect_commit must be a git SHA."; exit 1; }; fi
+          echo "Inputs look right."
+
+  rollback:
+    name: Roll back (Human Approval Gate)
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      WORKER: innocloud-web
+      VERSION_ID: ${{ inputs.version_id }}
+      REASON: ${{ inputs.reason }}
+      EXPECT_COMMIT: ${{ inputs.expect_commit }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+
+      # wrangler's own output names the uploader by email, and this log is public. Everything below prints through a filter.
+      - name: Pre-flight, the version exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PROD_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_PROD_ACCOUNT_ID }}
+        run: |
+          npx wrangler versions view "$VERSION_ID" --name "$WORKER" --json > "$RUNNER_TEMP/version.json"
+          echo "Version found. Its details are not printed."
+
+      - name: Active deployment, before
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PROD_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_PROD_ACCOUNT_ID }}
+        run: |
+          npx wrangler deployments status --name "$WORKER" --json > "$RUNNER_TEMP/before.json"
+          node scripts/deployment-versions.mjs "$RUNNER_TEMP/before.json" | sed 's/^/before: /'
+
+      - name: Roll back
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PROD_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_PROD_ACCOUNT_ID }}
+        run: |
+          # Giving --message skips wrangler's interactive confirmation and message prompts.
+          npx wrangler rollback "$VERSION_ID" --name "$WORKER" --message "$REASON" 2>&1 \
+            | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g'
+
+      - name: Verify the active deployment is that version alone, at 100%
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PROD_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_PROD_ACCOUNT_ID }}
+        run: |
+          ok=0
+          for attempt in 1 2 3 4 5 6; do
+            npx wrangler deployments status --name "$WORKER" --json > "$RUNNER_TEMP/after.json"
+            if node scripts/deployment-versions.mjs "$RUNNER_TEMP/after.json" --expect "$VERSION_ID" | sed 's/^/after: /'; then ok=1; break; fi
+            sleep 10
+          done
+          [ "$ok" = 1 ] || { echo "::error::The active deployment is not the requested version."; exit 1; }
+
+      - name: Smoke the live site
+        run: |
+          args=(--base https://innocloud.com --profile production --alias innocloud-prod --www)
+          if [ -n "$EXPECT_COMMIT" ]; then args+=(--expect-tag "$EXPECT_COMMIT"); fi
+          node scripts/sre-smoke.mjs "${args[@]}"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Rollback ${{ job.status }}"
+            echo
+            echo "- Version: \`$VERSION_ID\`"
+            echo "- Reason: $REASON"
+            echo "- Next: revert the bad commit on \`main\`, and reject any deploy still waiting for approval."
+          } >> "$GITHUB_STEP_SUMMARY"
