@@ -1,16 +1,32 @@
-name: Preview Deploy (innocloud.net Sandbox)
+name: Preview Deploy (sandbox)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
   pull-requests: write
 
+# One lane per pull request, shared by the deploy and the clean-up. cancel-in-progress is false on purpose: when the
+# PR closes while a deploy is still running, the close waits for that deploy and then deletes the Worker it created,
+# so no innocloud-preview-pr-N is orphaned. GitHub keeps one running and one pending run per group and lets a newer
+# pending run replace an older one, so the close, which is the last event for a PR, always runs last.
+concurrency:
+  group: preview-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 jobs:
-  check-and-preview:
-    name: Check & Deploy PR Preview
+  verify:
+    name: Verify (static checks, typecheck, lint, unit, Chromium e2e)
+    if: github.event.action != 'closed'
+    uses: ./.github/workflows/verify.yml
+
+  preview:
+    name: Deploy PR Preview
+    # This job reads CF_SANDBOX_*: it never runs for a fork pull request.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR branch
@@ -20,9 +36,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: "22"
-
-      - name: Run static site & security checks
-        run: node scripts/check.mjs
 
       - name: Check Cloudflare Sandbox Secrets
         id: cf_check
@@ -42,7 +55,7 @@ jobs:
         run: |
           printf "\n/*\n  X-Robots-Tag: noindex, nofollow\n" >> public/_headers
 
-      - name: Deploy PR Preview to Cloudflare Account B (innocloud.net sandbox)
+      - name: Deploy PR Preview to the Cloudflare sandbox
         if: steps.cf_check.outputs.configured == 'true'
         id: deploy
         uses: cloudflare/wrangler-action@v4
@@ -59,9 +72,9 @@ jobs:
           PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
         with:
           script: |
-            const url = process.env.PREVIEW_URL || 'Check Cloudflare Account B Workers dashboard for the preview URL.';
+            const url = process.env.PREVIEW_URL || 'Check the Cloudflare sandbox Workers dashboard for the preview URL.';
             const body = [
-              '### Preview Deployment Ready (`innocloud.net` Sandbox)',
+              '### Preview Deployment Ready (sandbox)',
               '',
               `- **Preview URL:** ${url}`,
               '- **Search Indexing:** Blocked (`X-Robots-Tag: noindex, nofollow`)',
@@ -73,3 +86,62 @@ jobs:
               issue_number: context.issue.number,
               body
             });
+
+  cleanup:
+    name: Delete PR Preview Worker
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # No checkout, no install of the repository: this job holds the sandbox token and must not run pull-request code.
+      # It touches only the sandbox account (CF_SANDBOX_*); no production secret is referenced anywhere in this file (scripts/check.mjs enforces it).
+      - name: Check Cloudflare Sandbox Secrets
+        id: cf_check
+        env:
+          CF_SANDBOX_API_TOKEN: ${{ secrets.CF_SANDBOX_API_TOKEN }}
+          CF_SANDBOX_ACCOUNT_ID: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_SANDBOX_API_TOKEN" ] && [ -n "$CF_SANDBOX_ACCOUNT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sandbox secrets are not available (not configured yet): nothing to delete."
+          fi
+
+      - name: Name the Worker
+        id: name
+        if: steps.cf_check.outputs.configured == 'true'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          case "$PR_NUMBER" in ''|*[!0-9]*) echo "::error::Unexpected pull request number"; exit 1;; esac
+          echo "worker=innocloud-preview-pr-$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+      # --dry-run is documented: it prints what would be deleted and deletes nothing.
+      - name: Show what would be deleted
+        if: steps.cf_check.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          wranglerVersion: "4"
+          apiToken: ${{ secrets.CF_SANDBOX_API_TOKEN }}
+          accountId: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
+          command: delete --name ${{ steps.name.outputs.worker }} --dry-run
+
+      - name: Delete the preview Worker
+        if: steps.cf_check.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          wranglerVersion: "4"
+          apiToken: ${{ secrets.CF_SANDBOX_API_TOKEN }}
+          accountId: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
+          command: delete --name ${{ steps.name.outputs.worker }}
+
+      - name: Confirm it is gone
+        if: steps.cf_check.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_SANDBOX_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_SANDBOX_ACCOUNT_ID }}
+          WORKER: ${{ steps.name.outputs.worker }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$WORKER")
+          if [ "$code" = "404" ]; then echo "$WORKER is gone."; else echo "::error::$WORKER still answers (HTTP $code). Delete it in the sandbox dashboard."; exit 1; fi
