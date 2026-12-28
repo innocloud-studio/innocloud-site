@@ -56,6 +56,6 @@ jobs:
           {
             echo "### Post-deploy smoke failed"
             echo
-            echo "The deploy is already live. If users are affected, roll back to the previous deployment in the Cloudflare"
-            echo "dashboard (Workers, innocloud-web, Deployments), then revert the commit on \`main\`."
+            echo "The deploy is already live. If users are affected, run the **Rollback Production** workflow with the previous"
+            echo "version ID, then revert the commit on \`main\`."
           } >> "$GITHUB_STEP_SUMMARY"
